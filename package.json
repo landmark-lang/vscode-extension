@@ -1,0 +1,31 @@
+{
+  "name": "landmark",
+  "displayName": "Landmark",
+  "description": "Language support for the Landmark programming language featuring syntax highlighting, code actions, and many more (to come)",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.50.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "publisher": "nemesys",
+  "author": {
+  	"name": "Nemesys"
+  },
+  "repository": "https://github.com/nemesys-llc/landmark-vscode",
+  "icon": "media/lmk.png",
+  "contributes": {
+    "languages": [{
+      "id": "lmk",
+      "aliases": ["Landmark", "lmk"],
+      "extensions": [".lmk",".landmark",".as.lmia",".0.lmia",".map.0.lmia"],
+      "configuration": "./lmk.config.json"
+    }],
+    "grammars": [{
+      "language": "lmk",
+      "scopeName": "source.lmk",
+      "path": "./syntaxes/landmark.json"
+    }]
+  }
+}
