@@ -114,7 +114,7 @@
 		"typename": {
 			"patterns": [
 				{
-					"match": "\\b(any|type|boolean|byte|float|int|long|very_long|very_precise|string|char)\\b(?!\\$)",
+					"match": "\\b(any|type|boolean|byte|float32|float64|float128|int32|int64|int128|uint32|uint64|uint128|string|char)\\b(?!\\$)",
 					"name": "support.class.lmk"
 				},
 				{
