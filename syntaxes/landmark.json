@@ -32,7 +32,7 @@
 			"patterns": [
 			{
 				"name": "keyword.control.lmk",
-				"match": "\\b(if|else|when|match|while|forever|break|continue|return|block|defer|delete|lock|unlock)\\b"
+				"match": "\\b(if|else|when|match|while|forever|break|continue|return|defer|delete|lock|unlock)\\b"
 			},
 
 			{
@@ -42,12 +42,12 @@
 
 			{
 				"name": "keyword.modifier.lmk",
-				"match": "\\b(async|async\\*|async\\*\\*|binding|unsafe|internal|__declared|public|classified|exclusive)\\b"
+				"match": "\\b(async|async\\*binding|unsafe|internal|__declared|public|classified|exclusive)\\b"
 			},
 
 			{
 				"name": "keyword.declaration.lmk",
-				"match": "\\b(type|class|enum|base|attr|fn|let|default|tuple)\\b"
+				"match": "\\b(type|class|enum|base|attr|fn|let|tuple)\\b"
 			}]
 		},
 		"constants": {
