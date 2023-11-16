@@ -37,7 +37,7 @@
 
 			{
 				"name": "keyword.other.lmk",
-				"match": "\\b(import|from|impl|for|as|this|Self|Base)\\b"
+				"match": "\\b(import|impl|for|as|this|Self|Base)\\b"
 			},
 
 			{
@@ -170,15 +170,11 @@
 			"patterns": [
 				{
 					"name": "keyword.operator.lmk",
-					"match": "\\b(is|@)\\b"
+					"match": "\\b(is|@|sizeof)\\b"
 				},
 				{
 					"name": "keyword.operator.define.lmk",
 					"match": ":"
-				},
-				{
-					"name": "keyword.operator.nullable.lmk",
-					"match": "\\?"
 				},
 				{
 					"name": "keyword.operator.bitwise.lmk",
