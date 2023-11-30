@@ -42,7 +42,7 @@
 
 			{
 				"name": "keyword.modifier.lmk",
-				"match": "\\b(async|async\\*binding|unsafe|internal|__declared|public|classified|exclusive)\\b"
+				"match": "\\b(async|async\\*|export|unsafe|internal|__declared|public|classified|exclusive)\\b"
 			},
 
 			{
