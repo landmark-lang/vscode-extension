@@ -47,7 +47,7 @@
 
 			{
 				"name": "keyword.declaration.lmk",
-				"match": "\\b(type|class|enum|base|attr|fn|let|tuple)\\b"
+				"match": "\\b(type|class|enum|base|attr|fn|let|tuple|union)\\b"
 			}]
 		},
 		"constants": {
@@ -170,7 +170,7 @@
 			"patterns": [
 				{
 					"name": "keyword.operator.lmk",
-					"match": "\\b(is|@|sizeof)\\b"
+					"match": "\\b(is|@|sizeof|typeof|typename)\\b"
 				},
 				{
 					"name": "keyword.operator.define.lmk",
