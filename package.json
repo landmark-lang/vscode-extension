@@ -2,7 +2,7 @@
   "name": "landmark",
   "displayName": "Landmark",
   "description": "Language support for the Landmark programming language featuring syntax highlighting, code actions, and many more (to come)",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "engines": {
     "vscode": "^1.50.0"
   },
