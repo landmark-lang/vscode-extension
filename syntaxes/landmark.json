@@ -24,39 +24,35 @@
 			"include": "#punctuation"
 		}
 	],
-
 	"foldingStartMarker": "\\{\\s*$",
 	"foldingStopMarker": "^\\s*\\}",
 	"repository": {
 		"keywords": {
 			"patterns": [
-			{
-				"name": "keyword.control.lmk",
-				"match": "\\b(if|else|when|match|while|forever|break|continue|return|defer)\\b"
-			},
-
-			{
-				"name": "keyword.other.lmk",
-				"match": "\\b(import|impl|for|as|this|Self|Base)\\b"
-			},
-
-			{
-				"name": "keyword.modifier.lmk",
-				"match": "\\b(async|async\\*|export|unsafe|internal|__declared|public|exclusive)\\b"
-			},
-
-			{
-				"name": "keyword.declaration.lmk",
-				"match": "\\b(type|class|enum|base|fn|let|tuple|union)\\b"
-			}]
+				{
+					"name": "keyword.control.lmk",
+					"match": "\\b(if|else|when|match|while|forever|break|continue|return|defer)\\b"
+				},
+				{
+					"name": "keyword.other.lmk",
+					"match": "\\b(import|impl|for|as|this|Self|Base)\\b"
+				},
+				{
+					"name": "keyword.modifier.lmk",
+					"match": "\\b(export|unsafe|internal|__declared|public|exclusive)\\b"
+				},
+				{
+					"name": "keyword.declaration.lmk",
+					"match": "\\b(type|class|enum|base|fn|let|tuple|union)\\b"
+				}
+			]
 		},
 		"constants": {
 			"patterns": [
 				{
 					"name": "constant.language.lmk",
-					"match": "\\b(true|false|null|undefined)\\b"
+					"match": "\\b(__local|__object|__static|true|false|null|undefined)\\b"
 				},
-
 				{
 					"name": "constant.numeric.lmk",
 					"match": "(?<!\\$)\\b((0(x|X)[0-9a-fA-F]*)|(([0-9]+\\.?[0-9]*)|([0-9]+\\.[0-9]+))((e|E)(\\+|-)?[0-9]+)?)\\b(?!\\$)"
@@ -66,7 +62,7 @@
 		"strings": {
 			"patterns": [
 				{
-					"name": "string.quoted.lmk",
+					"name": "constant.character.lmk",
 					"begin": "'",
 					"end": "'",
 					"patterns": [
@@ -76,7 +72,6 @@
 						}
 					]
 				},
-
 				{
 					"name": "string.lmk",
 					"begin": "`",
@@ -88,7 +83,6 @@
 						}
 					]
 				},
-
 				{
 					"name": "string.quoted.double.lmk",
 					"begin": "\"",
@@ -109,13 +103,11 @@
 					"begin": "//",
 					"end": "\n"
 				},
-
 				{
 					"name": "comment.block.lmk",
 					"begin": "/\\*",
 					"end": "\\*/"
 				},
-
 				{
 					"name": "comment.block.documentation.lmk",
 					"begin": "/\\*\\*",
@@ -182,7 +174,7 @@
 			"patterns": [
 				{
 					"name": "keyword.operator.lmk",
-					"match": "\\b(is|ref|sizeof|typeof|typename)\\b"
+					"match": "\\b(is|sizeof|typeof|typename)\\b"
 				},
 				{
 					"name": "keyword.operator.define.lmk",
