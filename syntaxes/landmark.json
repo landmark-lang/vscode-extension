@@ -31,7 +31,7 @@
 			"patterns": [
 				{
 					"name": "keyword.control.lmk",
-					"match": "\\b(if|else|when|match|while|forever|break|continue|return|defer)\\b"
+					"match": "\\b(if|else|when|match|test|while|forever|break|continue|return)\\b"
 				},
 				{
 					"name": "keyword.other.lmk",
