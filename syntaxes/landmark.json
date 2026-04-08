@@ -35,15 +35,15 @@
 				},
 				{
 					"name": "keyword.other.lmk",
-					"match": "\\b(import|impl|for|as|this|Self|Base)\\b"
+					"match": "\\b(import|impl|for|as|self|Self|Base)\\b"
 				},
 				{
 					"name": "keyword.modifier.lmk",
-					"match": "\\b(export|unsafe|internal|__declared|public|exclusive)\\b"
+					"match": "\\b(export|unsafe|internal|__declared|public|exclusive|classified)\\b"
 				},
 				{
 					"name": "keyword.declaration.lmk",
-					"match": "\\b(type|class|enum|base|fn|let|tuple|union)\\b"
+					"match": "\\b(type|class|enum|base|fn|let|tuple)\\b"
 				}
 			]
 		},
