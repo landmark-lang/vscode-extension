@@ -2,7 +2,7 @@
   "name": "landmark",
   "displayName": "Landmark",
   "description": "Language support for the Landmark programming language featuring syntax highlighting, code actions, and many more (to come)",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "engines": {
     "vscode": "^1.50.0"
   },
@@ -40,5 +40,9 @@
         "path": "./syntaxes/landmark.json"
       }
     ]
+  },
+  "devDependencies": {
+    "vscode-oniguruma": "2.0.1",
+    "vscode-textmate": "9.4.1"
   }
 }

@@ -31,7 +31,7 @@
 			"patterns": [
 				{
 					"name": "keyword.control.lmk",
-					"match": "\\b(if|else|when|match|test|while|forever|break|continue|return)\\b"
+					"match": "\\b(if|else|when|match|test|while|forever|break|continue|return|await)\\b"
 				},
 				{
 					"name": "keyword.other.lmk",
@@ -51,7 +51,7 @@
 			"patterns": [
 				{
 					"name": "constant.language.lmk",
-					"match": "\\b(__local|__object|__static|true|false|null|undefined)\\b"
+					"match": "\\b(__local|__object|__static|true|false)\\b"
 				},
 				{
 					"name": "constant.numeric.lmk",
@@ -118,7 +118,7 @@
 		"typename": {
 			"patterns": [
 				{
-					"match": "\\b(any|type|boolean|byte|float32|float64|float128|int16|int32|int64|int128|uint16|uint32|uint64|uint128|string|int|uint)\\b(?!\\$)",
+					"match": "\\b(any|type|boolean|byte|lifetime|float32|float64|float128|int16|int32|int64|int128|uint16|uint32|uint64|uint128|string|int|uint)\\b(?!\\$)",
 					"name": "support.class.lmk"
 				},
 				{
