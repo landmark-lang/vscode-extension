@@ -13,7 +13,7 @@
   "author": {
     "name": "Nemesys"
   },
-  "repository": "https://github.com/nemesys-llc/landmark-vscode",
+  "repository": "https://github.com/landmark-lang/vscode-extension",
   "icon": "media/lmk.png",
   "contributes": {
     "languages": [
