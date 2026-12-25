@@ -2,3 +2,9 @@
 .vscode-test/**
 .gitignore
 vsc-extension-quickstart.md
+test/**
+dist/**
+node_modules/**
+package-lock.json
+*.vsix
+**/.DS_Store

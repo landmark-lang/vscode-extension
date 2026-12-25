@@ -1,235 +1,198 @@
 {
 	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
 	"name": "Landmark",
+	"scopeName": "source.lmk",
 	"patterns": [
-		{
-			"include": "#keywords"
-		},
-		{
-			"include": "#strings"
-		},
-		{
-			"include": "#comments"
-		},
-		{
-			"include": "#constants"
-		},
-		{
-			"include": "#typename"
-		},
-		{
-			"include": "#operators"
-		},
-		{
-			"include": "#punctuation"
-		}
+		{ "include": "#comments" },
+		{ "include": "#strings" },
+		{ "include": "#attributes" },
+		{ "include": "#declarations" },
+		{ "include": "#keywords" },
+		{ "include": "#literals" },
+		{ "include": "#names" },
+		{ "include": "#operators" },
+		{ "include": "#punctuation" }
 	],
-	"foldingStartMarker": "\\{\\s*$",
-	"foldingStopMarker": "^\\s*\\}",
 	"repository": {
-		"keywords": {
+		"comments": {
 			"patterns": [
+				{ "name": "comment.line.documentation.lmk", "match": "///.*$" },
+				{ "name": "comment.line.double-slash.lmk", "match": "//.*$" },
 				{
-					"name": "keyword.control.lmk",
-					"match": "\\b(if|else|when|match|test|while|forever|break|continue|return|await)\\b"
+					"name": "comment.block.documentation.lmk",
+					"begin": "/\\*(?=\\*)",
+					"end": "\\*/",
+					"patterns": [{ "include": "#block-comment" }]
 				},
-				{
-					"name": "keyword.other.lmk",
-					"match": "\\b(import|impl|for|as|self|Self|Base)\\b"
-				},
-				{
-					"name": "keyword.modifier.lmk",
-					"match": "\\b(export|unsafe|internal|__declared|public|exclusive|classified)\\b"
-				},
-				{
-					"name": "keyword.declaration.lmk",
-					"match": "\\b(type|class|enum|base|fn|let|tuple)\\b"
-				}
+				{ "include": "#block-comment" }
 			]
 		},
-		"constants": {
-			"patterns": [
-				{
-					"name": "constant.language.lmk",
-					"match": "\\b(__local|__object|__static|true|false)\\b"
-				},
-				{
-					"name": "constant.numeric.lmk",
-					"match": "(?<!\\$)\\b((0(x|X)[0-9a-fA-F]*)|(([0-9]+\\.?[0-9]*)|([0-9]+\\.[0-9]+))((e|E)(\\+|-)?[0-9]+)?)\\b(?!\\$)"
-				}
-			]
+		"block-comment": {
+			"name": "comment.block.lmk",
+			"begin": "/\\*",
+			"end": "\\*/",
+			"patterns": [{ "include": "#block-comment" }]
 		},
 		"strings": {
 			"patterns": [
 				{
-					"name": "constant.character.lmk",
-					"begin": "'",
-					"end": "'",
-					"patterns": [
-						{
-							"name": "constant.character.escape.lmk",
-							"match": "\\\\."
-						}
-					]
-				},
-				{
-					"name": "string.lmk",
-					"begin": "`",
-					"end": "`",
-					"patterns": [
-						{
-							"name": "constant.character.escape.lmk",
-							"match": "\\\\."
-						}
-					]
-				},
-				{
 					"name": "string.quoted.double.lmk",
 					"begin": "\"",
 					"end": "\"",
+					"patterns": [{ "include": "#escapes" }]
+				},
+				{
+					"name": "string.quoted.other.multiline.lmk",
+					"begin": "`",
+					"end": "`",
+					"patterns": [{ "include": "#escapes" }]
+				},
+				{
+					"name": "string.quoted.single.lmk",
+					"begin": "'",
+					"end": "'|$",
 					"patterns": [
-						{
-							"name": "constant.character.escape.lmk",
-							"match": "\\\\."
-						}
+						{ "include": "#escapes" },
+						{ "name": "constant.character.lmk", "match": "[^'\\\\\\n]" }
 					]
 				}
 			]
 		},
-		"comments": {
+		"escapes": {
 			"patterns": [
-				{
-					"name": "comment.line.lmk",
-					"begin": "//",
-					"end": "\n"
-				},
-				{
-					"name": "comment.block.lmk",
-					"begin": "/\\*",
-					"end": "\\*/"
-				},
-				{
-					"name": "comment.block.documentation.lmk",
-					"begin": "/\\*\\*",
-					"end": "\\*/"
-				}
+				{ "name": "constant.character.escape.unicode.lmk", "match": "\\\\u[0-9a-fA-F]{4,6}(?![0-9a-fA-F])" },
+				{ "name": "constant.character.escape.lmk", "match": "\\\\(?:[nrtbfv0\"'\\\\`]|\\s+)" },
+				{ "name": "invalid.illegal.escape.lmk", "match": "\\\\(?:u[0-9a-fA-F]*|.)" }
 			]
 		},
-		"typename": {
+		"attributes": {
+			"name": "meta.annotation.lmk",
+			"match": "(#)\\s*([A-Za-z_][A-Za-z_0-9]*)",
+			"captures": {
+				"1": { "name": "punctuation.definition.annotation.lmk" },
+				"2": { "name": "entity.name.function.annotation.lmk" }
+			}
+		},
+		"declarations": {
 			"patterns": [
 				{
-					"match": "\\b(any|type|boolean|byte|lifetime|float32|float64|float128|int16|int32|int64|int128|uint16|uint32|uint64|uint128|string|int|uint)\\b(?!\\$)",
-					"name": "support.class.lmk"
+					"name": "meta.declaration.lifetime.lmk",
+					"match": "\\b(lifetime)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b(?=\\s*(?:;|//|/\\*|$))",
+					"captures": {
+						"1": { "name": "keyword.declaration.lifetime.lmk" },
+						"2": { "name": "entity.name.lifetime.lmk" }
+					}
 				},
 				{
-					"match": "\\b(mut|final|foreign|comptime)\\b",
-					"name": "storage.modifier"
+					"match": "\\b(class|enum|base|union|type)\\s+([A-Za-z_][A-Za-z_0-9]*)\\b",
+					"captures": {
+						"1": { "name": "keyword.declaration.type.lmk" },
+						"2": { "name": "entity.name.type.lmk" }
+					}
 				},
 				{
-					"name": "keyword.operator.separator",
-					"match": "[0-9]*$"
-				},
-				{
-					"begin": "(?<![a-zA-Z0-9_])([_]*[A-Z][a-zA-Z0-9_]*)\\b",
-					"end": "(?!<)",
+					"name": "meta.function.signature.lmk",
+					"begin": "\\b(fn)\\b(?:\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*(?:[\\[(]|$))|(?=\\s*\\())",
 					"beginCaptures": {
-						"1": {
-							"name": "support.class.lmk"
-						}
+						"1": { "name": "keyword.declaration.function.lmk" },
+						"2": { "name": "entity.name.function.lmk" }
 					},
+					"end": "(?<=\\))|(?=[;{}])",
 					"patterns": [
-						{
-							"include": "#typeArgs"
-						}
+						{ "include": "#comments" },
+						{ "include": "#type-arguments" },
+						{ "include": "#parameters" }
 					]
-				}
+				},
+				{ "name": "keyword.declaration.lmk", "match": "\\b(?:class|enum|base|union|type|fn|let)\\b" }
 			]
 		},
-		"typeArgs": {
-			"begin": "(<)",
-			"end": "(>)",
-			"beginCaptures": {
-				"1": {
-					"name": "other.source.lmk"
-				}
-			},
-			"endCaptures": {
-				"1": {
-					"name": "other.source.lmk"
-				}
-			},
+		"parameters": {
+			"name": "meta.function.parameters.lmk",
+			"begin": "\\(",
+			"beginCaptures": { "0": { "name": "punctuation.section.parameters.begin.lmk" } },
+			"end": "\\)|(?=[;{}])",
+			"endCaptures": { "0": { "name": "punctuation.section.parameters.end.lmk" } },
 			"patterns": [
-				{
-					"include": "#typename"
-				},
-				{
-					"match": ","
-				},
-				{
-					"include": "#comments"
-				}
+				{ "include": "#comments" },
+				{ "include": "#keywords" },
+				{ "name": "variable.parameter.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b(?=\\s*:(?![:=]))" },
+				{ "include": "#parameters" },
+				{ "include": "$self" }
+			]
+		},
+		"type-arguments": {
+			"name": "meta.type.arguments.lmk",
+			"comment": "Use the type keyword, wildcard, type-like argument or a qualified name to distinguish generic brackets from list literals and ordinary subscripts.",
+			"begin": "\\[(?=\\s*type\\b)|(?<=\\w)\\[(?=\\s*(?:[A-Z?]|[a-z_]\\w*\\s*::|(?:fn|tuple|any|boolean|byte|string|u?int(?:16|32|64|128)?|float(?:32|64))\\b|$))",
+			"beginCaptures": { "0": { "name": "punctuation.definition.typeparameters.begin.lmk" } },
+			"end": "\\]|(?=[;{}])",
+			"endCaptures": { "0": { "name": "punctuation.definition.typeparameters.end.lmk" } },
+			"patterns": [{ "include": "$self" }]
+		},
+		"keywords": {
+			"patterns": [
+				{ "name": "keyword.control.lmk", "match": "\\b(?:if|else|when|match|while|forever|break|continue|return|defer|await)\\b" },
+				{ "name": "keyword.control.import.lmk", "match": "\\bimport\\b" },
+				{ "name": "keyword.other.lmk", "match": "\\b(?:impl|for)\\b" },
+				{ "name": "storage.modifier.lmk", "match": "\\b(?:export|unsafe|internal|__declared|public|exclusive|classified|mut|final|foreign|comptime)\\b" },
+				{ "name": "variable.language.this.lmk", "match": "\\bthis\\b" },
+				{ "name": "storage.type.lmk", "match": "\\b(?:Self|Base|tuple)\\b" },
+				{ "name": "keyword.operator.word.lmk", "match": "\\b(?:is|as|sizeof|typeof|typename|ref)\\b" },
+				{ "name": "invalid.illegal.removed.lmk", "match": "\\b(?:null|undefined)\\b" }
+			]
+		},
+		"literals": {
+			"patterns": [
+				{ "name": "constant.language.context.lmk", "match": "\\b__(?:local|object|static)\\b" },
+				{ "name": "variable.other.member.tuple.lmk", "match": "\\$[0-9]+" },
+				{ "name": "entity.name.label.lmk", "match": "\\$[A-Za-z_][A-Za-z_0-9]*" },
+				{ "name": "constant.language.boolean.lmk", "match": "\\b(?:true|false)\\b" },
+				{ "name": "constant.numeric.hex.lmk", "match": "\\b0[xX]_*[0-9a-fA-F][0-9a-fA-F_]*\\b" },
+				{ "name": "constant.numeric.binary.lmk", "match": "\\b0[bB]_*[01][01_]*\\b" },
+				{ "name": "constant.numeric.decimal.lmk", "match": "\\b[0-9][0-9_]*(?:\\.[0-9][0-9_]*)?(?:[eE][+-]?[0-9][0-9_]*)?\\b" }
+			]
+		},
+		"names": {
+			"patterns": [
+				{ "include": "#type-arguments" },
+				{ "name": "support.type.primitive.lmk", "match": "\\b(?:any|boolean|byte|string|u?int(?:16|32|64|128)?|float(?:32|64))\\b" },
+				{ "name": "constant.language.variant.lmk", "match": "\\b(?:None|Some|Okay|Err|Completed|Failed|Cancelled)\\b" },
+				{ "name": "support.class.lmk", "match": "\\b(?:Array|List|Option|Result|Error|Never|Unit|Ref|ByteArray|Context|Lifetime|Task|TaskOutcome|Promise|TaskGroup|CancellationSource|CancellationToken|Mutex|AtomicInt|IntChannel|TypeInfo|Environment|Console)\\b" },
+				{ "name": "entity.name.type.lmk", "match": "\\b_*[A-Z][A-Za-z_0-9]*\\b" },
+				{ "name": "entity.name.namespace.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*::)" },
+				{ "name": "support.function.lmk", "match": "(?<![.:])\\b(?:try|catch|raise|panic|new|delete|copy|move|spawn|sleep|parallel|yieldNow|monotonicMilliseconds)\\b(?=\\s*[\\[(])" },
+				{ "name": "entity.name.function.call.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*(?:\\[[A-Za-z_0-9\\[\\]?:,\\s]+\\]\\s*)?\\()" },
+				{ "name": "variable.other.property.lmk", "match": "(?<=\\.)[A-Za-z_][A-Za-z_0-9]*" },
+				{ "name": "variable.language.wildcard.lmk", "match": "\\b_\\b|\\?" },
+				{ "name": "variable.other.readwrite.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b" }
 			]
 		},
 		"operators": {
 			"patterns": [
-				{
-					"name": "keyword.operator.lmk",
-					"match": "\\b(is|sizeof|typeof|typename)\\b"
-				},
-				{
-					"name": "keyword.operator.define.lmk",
-					"match": ":"
-				},
-				{
-					"name": "keyword.operator.bitwise.lmk",
-					"match": "(<<|>>|~|\\^|&|\\|)"
-				},
-				{
-					"name": "keyword.operator.closure.lmk",
-					"match": "(=>)"
-				},
-				{
-					"name": "keyword.operator.comparison.lmk",
-					"match": "(==|!=|<=?|>=?)"
-				},
-				{
-					"name": "keyword.operator.assignment.arithmetic.lmk",
-					"match": "(([+*/%-]|\\~)=)"
-				},
-				{
-					"name": "keyword.operator.assignment.lmk",
-					"match": "(=|:=)"
-				},
-				{
-					"name": "keyword.operator.arithmetic.lmk",
-					"match": "(\\-|\\+|\\*|\\/|\\~\\/|%)"
-				},
-				{
-					"name": "keyword.operator.logical.lmk",
-					"match": "(!|&&|\\|\\|)"
-				}
+				{ "name": "punctuation.accessor.static.lmk", "match": "::" },
+				{ "name": "keyword.operator.arrow.lmk", "match": "=>" },
+				{ "name": "keyword.operator.assignment.compound.lmk", "match": "[-+*/%]=" },
+				{ "name": "keyword.operator.logical.lmk", "match": "&&|\\|\\||!(?!=)" },
+				{ "name": "keyword.operator.bitwise.lmk", "match": "<<|>>|[&|^]" },
+				{ "name": "keyword.operator.comparison.lmk", "match": "==|!=|<=?|>=?" },
+				{ "name": "keyword.operator.assignment.lmk", "match": ":=|=" },
+				{ "name": "keyword.operator.arithmetic.lmk", "match": "/~|[-+*/%]" }
 			]
 		},
 		"punctuation": {
 			"patterns": [
-				{
-					"name": "punctuation.comma.lmk",
-					"match": ","
-				},
-				{
-					"name": "punctuation.terminator.lmk",
-					"match": ";"
-				},
-				{
-					"name": "punctuation.dot.lmk",
-					"match": "\\."
-				},
-				{
-					"name": "punctuation.static.lmk",
-					"match": "::"
-				}
+				{ "name": "punctuation.separator.type.lmk", "match": ":" },
+				{ "name": "punctuation.separator.comma.lmk", "match": "," },
+				{ "name": "punctuation.terminator.statement.lmk", "match": ";" },
+				{ "name": "punctuation.accessor.lmk", "match": "\\." },
+				{ "name": "punctuation.section.block.begin.lmk", "match": "\\{" },
+				{ "name": "punctuation.section.block.end.lmk", "match": "\\}" },
+				{ "name": "punctuation.section.brackets.begin.lmk", "match": "\\[" },
+				{ "name": "punctuation.section.brackets.end.lmk", "match": "\\]" },
+				{ "name": "punctuation.section.parens.begin.lmk", "match": "\\(" },
+				{ "name": "punctuation.section.parens.end.lmk", "match": "\\)" }
 			]
 		}
-	},
-	"scopeName": "source.lmk"
+	}
 }
