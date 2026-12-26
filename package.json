@@ -1,10 +1,10 @@
 {
   "name": "landmark",
   "displayName": "Landmark",
-  "description": "Language support for the Landmark programming language featuring syntax highlighting, code actions, and many more (to come)",
+  "description": "Landmark syntax highlighting, live diagnostics, completions, hover information and go to definition.",
   "version": "0.0.5",
   "engines": {
-    "vscode": "^1.50.0"
+    "vscode": "^1.82.0"
   },
   "categories": [
     "Programming Languages"
@@ -39,13 +39,47 @@
         "scopeName": "source.lmk",
         "path": "./syntaxes/landmark.json"
       }
-    ]
+    ],
+    "commands": [
+      {
+        "command": "landmark.restartLanguageServer",
+        "title": "Restart Language Server",
+        "category": "Landmark"
+      }
+    ],
+    "configuration": {
+      "title": "Landmark",
+      "properties": {
+        "landmark.server.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to a Landmark language server executable. Leave empty to use the bundled server."
+        },
+        "landmark.packageLibrary.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine",
+          "description": "Absolute path to installed Landmark packages. Defaults to LMK_LIB or LMK_HOME/lib."
+        }
+      }
+    }
   },
   "devDependencies": {
+    "esbuild": "0.25.12",
+    "vscode-languageclient": "9.0.1",
     "vscode-oniguruma": "2.0.1",
     "vscode-textmate": "9.4.1"
   },
   "scripts": {
-    "test": "node --test test/grammar.test.cjs"
-  }
+    "test": "node --test test/grammar.test.cjs",
+    "build": "node scripts/build.cjs",
+    "vscode:prepublish": "npm run build",
+    "test:server": "cargo test --locked --manifest-path ../language-server/Cargo.toml"
+  },
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onLanguage:lmk",
+    "onCommand:landmark.restartLanguageServer"
+  ]
 }

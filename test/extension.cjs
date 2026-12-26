@@ -1,0 +1,109 @@
+// Run inside an isolated VS Code Extension Development Host with
+// --extensionTestsPath pointing at this file.
+const assert = require('node:assert/strict');
+const vscode = require('vscode');
+
+async function until(description, check) {
+  for (let tries = 0; tries < 100; tries++) {
+    if (await check()) return;
+    await new Promise(resolve => setTimeout(resolve, 100));
+  }
+  throw new Error('Timed out waiting for ' + description);
+}
+
+exports.run = async () => {
+  assert.ok(process.env.LMK_HOME, 'LMK_HOME missing in the extension host');
+  assert.ok(require('node:fs').existsSync(require('node:path').join(process.env.LMK_HOME, 'std', 'std.lmk')),
+    'LMK_HOME does not contain std/std.lmk');
+  const doc = await vscode.workspace.openTextDocument({
+    language: 'lmk', content: 'fn main() { let value: int = "hello"; }'
+  });
+  const editor = await vscode.window.showTextDocument(doc);
+  await vscode.extensions.getExtension('nemesys.landmark').activate();
+  const issues = () => vscode.languages.getDiagnostics(doc.uri).filter(d => d.source === 'landmark');
+  await until('type diagnostics', () => issues().some(d => d.code === 'LSP-TYPE'));
+  await editor.edit(edit => edit.replace(doc.lineAt(0).range, 'fn main() { Console::printLine("ok"); }'));
+  await until('cleared diagnostics', () => !issues().length);
+  const position = doc.positionAt(doc.getText().indexOf('printLine'));
+  const list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, position);
+  assert.ok(list.items.some(item => item.label === 'printLine'), 'SDK completion missing');
+  const defs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, position);
+  const expected = require('node:path').join(process.env.LMK_HOME, 'std', 'lmk', 'env.lmk');
+  assert.ok(defs.some(d => (d.uri || d.targetUri).fsPath === expected),
+    'SDK definition must resolve under LMK_HOME/std');
+  const replace = text => editor.edit(edit => edit.replace(
+    new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text));
+  await replace('fn main() { let x = __object; let y = comptime(1 / 0); }');
+  await until('semantic checks', () => issues().some(d => d.message.includes('enclosing receiver')) &&
+    issues().some(d => d.message.includes('division by zero')));
+  await replace('fn pick(x: int): int { return x; }\nfn pick(x: string): string { return x; }\n' +
+    'fn main() { let s = pick("ok"); }');
+  await until('selected overload', async () => {
+    const place = doc.positionAt(doc.getText().lastIndexOf('pick') + 2);
+    const targets = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, place);
+    return targets.some(d => (d.range || d.targetRange).start.line === 1);
+  });
+  await until('inferred hover', async () => {
+    const local = doc.positionAt(doc.getText().lastIndexOf('s ='));
+    const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, local);
+    return hovers.some(h => h.contents.some(v => v.value?.includes('s: string')));
+  });
+  await replace('fn main() { let p = copy(__local, 42); p.deref().');
+  await until('chained generic completion', async () => {
+    const completions = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider',
+      doc.uri, doc.positionAt(doc.getText().length));
+    return completions.items.some(item => item.label === 'unwrap' && item.detail.includes('int'));
+  });
+  await replace('fn main() {}');
+  await vscode.commands.executeCommand('landmark.restartLanguageServer');
+  const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', doc.uri);
+  assert.ok(symbols.some(s => s.name === 'main'), 'Outline after restart missing');
+  // A real workspace file exercises the file selector, root negotiation
+  // and SDK navigation independently of the untitled document above.
+  const folder = vscode.workspace.workspaceFolders?.[0];
+  if (folder?.uri.scheme === 'file') {
+    const fs = require('node:fs/promises');
+    const path = require('node:path');
+    const dir = await fs.mkdtemp(path.join(folder.uri.fsPath, 'landmark-smoke-'));
+    try {
+      const source = path.join(dir, 'src');
+      await fs.mkdir(source);
+      await fs.writeFile(path.join(dir, 'config.json'), '{"name":"sample","type":"app"}');
+      const dep = path.join(source, 'util.lmk');
+      const entry = path.join(source, 'main.lmk');
+      await fs.writeFile(dep, 'fn nearby(): int { return 42; }');
+      await fs.writeFile(entry, 'import "self:util";\nfn main() { let n: int = nearby(); }');
+      const main = await vscode.workspace.openTextDocument(entry);
+      await vscode.window.showTextDocument(main);
+      const use = main.positionAt(main.getText().indexOf('nearby') + 2);
+      await until('workspace definition', async () => {
+        const found = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', main.uri, use);
+        return found.some(d => (d.uri || d.targetUri).fsPath === dep);
+      });
+      const helper = await vscode.workspace.openTextDocument(dep);
+      const changeHelper = async text => {
+        const edit = new vscode.WorkspaceEdit();
+        edit.replace(helper.uri, helper.lineAt(0).range, text);
+        assert.ok(await vscode.workspace.applyEdit(edit));
+      };
+      const mainErrors = () => vscode.languages.getDiagnostics(main.uri)
+        .filter(d => d.source === 'landmark');
+      await changeHelper('fn nearby(): string { return "changed"; }');
+      await until('unsaved import in caller', () => mainErrors().some(d => d.message.includes('Expected int')));
+      assert.equal(await fs.readFile(dep, 'utf8'), 'fn nearby(): int { return 42; }');
+      await changeHelper('fn nearby(): int { return 42; }');
+      await until('caller recheck', () => mainErrors().length === 0);
+      await helper.save();
+      const unopened = vscode.Uri.file(path.join(source, 'extra.lmk'));
+      await fs.writeFile(unopened.fsPath, 'fn unused() { let region: Context; }');
+      await until('background diagnostic', () => vscode.languages.getDiagnostics(unopened)
+        .some(d => d.message.includes('explicit lifetime')));
+      await fs.writeFile(unopened.fsPath, 'fn unused() { lifetime region; }');
+      await until('background invalidation', () => vscode.languages.getDiagnostics(unopened).length === 0);
+      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+  console.log('Landmark extension smoke test passed');
+};

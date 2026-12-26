@@ -1,6 +1,19 @@
 # Landmark for VS Code
 
-Open a `.lmk` or `.landmark` file or select **Landmark** from the language mode menu. The extension provides TextMate syntax highlighting, matching brackets, quote pairing and indentation. It runs without a Landmark compiler or a language server.
+Open a `.lmk` or `.landmark` file or select **Landmark** from the language mode menu. The extension provides syntax highlighting, live diagnostics, completion, hover information, go to definition and an outline. The platform package includes the Rust language server. It reads the standard library from your Landmark installation.
+
+## Set up Landmark
+
+Set `LMK_HOME` to the absolute Landmark installation directory on the machine running the VS Code extension host. For example, when launching from a shell in the installation directory, use
+
+```sh
+export LMK_HOME="$PWD"
+test -f "$LMK_HOME/std/std.lmk"
+```
+
+Fully quit VS Code, then launch it from that shell with `code /path/to/your/project`. If you use a desktop launcher, make sure it also passes `LMK_HOME` to the extension host. The server looks for `$LMK_HOME/std/std.lmk`. If that file is missing it warns once and keeps local syntax and navigation available. For Remote SSH, containers or WSL, set the variable in the remote environment.
+
+## Example
 
 ```landmark
 fn delayed(ctx: Context, n: int): Task[int] {
@@ -19,10 +32,30 @@ fn main() {
 
 The grammar recognizes square-bracket generics, base implementations, attributes such as `#operator("[]=")`, compile-time expressions, context literals, tuple fields, nested comments and multiline strings. Removed `null` and `undefined` literals receive an invalid scope. The selected color theme determines how scopes look.
 
-Highlighting uses the text around each token. Resolving types, checking lifetimes and reporting compiler diagnostics require semantic analysis.
+## Using the language server
+
+Open the project folder to resolve local imports. Type `Console::` for static functions, `.` after a typed variable for its members or `#` for declaration attributes. Use **F12** on a symbol to jump to its definition, including SDK declarations. Unsaved files and unfinished functions support navigation.
+
+Live checks cover syntax, generic constraints and inference, overload resolution, visibility, lifetime contexts and mandatory `comptime` evaluation. Diagnostics include unopened package sources and follow unsaved edits across imports. The server verifies installed dependencies against `config.json` and an existing `lmk.lock`. Install external packages separately.
+
+When editing an incomplete expression, completion and navigation can fall back to the local index. A worker timeout leaves syntax features available. Native compilation, linking and execution still require a build. Legacy `.lmia` files retain syntax highlighting.
+
+The **Landmark: Restart Language Server** command restarts the process and resynchronizes open files. The following optional machine settings accept absolute paths.
+
+- `landmark.server.path` overrides the bundled executable.
+- `landmark.packageLibrary.path` selects the installed packages folder. The default is `LMK_LIB` if set, otherwise `$LMK_HOME/lib`.
 
 ## Developing the extension
 
-Use Node.js 22 and run `npm ci` followed by `npm test`. Tests load the contributed grammar with VS Code's TextMate and Oniguruma libraries. With sibling `compiler` and `std` checkouts, they also check the compiler keyword table and tokenize the standard library, example project and fixtures.
+Use Node.js 22, a current stable Rust toolchain and sibling `compiler`, `lib`, `language-server` and `std` directories. Run these commands from the extension directory.
 
-Press **F5** to start an Extension Development Host. Open a Landmark file and run **Developer: Inspect Editor Tokens and Scopes** to inspect a token.
+```sh
+npm ci
+npm test
+npm run test:server
+npm run build
+```
+
+The build bundles the language client and compiles the Rust server for the host. Set `LMK_HOME` before launching VS Code for development. Press **F5** for an Extension Development Host. Use **Developer: Inspect Editor Tokens and Scopes** to inspect highlighting. For a smoke test, launch an isolated VS Code instance with this directory as `--extensionDevelopmentPath` and the absolute path of `test/extension.cjs` as `--extensionTestsPath`.
+
+Package separately for each host OS and architecture. For example, an Apple silicon Mac can run `vsce package --no-dependencies --target darwin-arm64`. The target label must match the binary built on that machine.
