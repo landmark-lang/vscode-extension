@@ -101,6 +101,29 @@ exports.run = async () => {
       await fs.writeFile(unopened.fsPath, 'fn unused() { lifetime region; }');
       await until('background invalidation', () => vscode.languages.getDiagnostics(unopened).length === 0);
       await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
+
+      // The checkout has its own builtins. Keep a deliberate error alongside
+      // a legal trait so an empty, not-yet-published result cannot pass.
+      const checkout = path.join(dir, 'library checkout');
+      const core = path.join(checkout, 'lmk', 'core.lmk');
+      const base = path.join(checkout, 'lmk', 'base.lmk');
+      await fs.mkdir(path.dirname(core), { recursive: true });
+      await fs.writeFile(path.join(checkout, 'std.lmk'), 'import "std:lmk/base";');
+      await fs.writeFile(core, 'final class int;');
+      await fs.writeFile(base, 'import "std:lmk/core";\nbase From[type T] {}\nfinal class int;');
+      const library = await vscode.workspace.openTextDocument(base);
+      await vscode.window.showTextDocument(library);
+      const libraryErrors = () => vscode.languages.getDiagnostics(library.uri)
+        .filter(d => d.source === 'landmark');
+      await until('misplaced int declaration', () => libraryErrors()
+        .some(d => d.code === 'PARSE-CLASS-002' && d.range.start.line === 2));
+      const targets = await vscode.commands.executeCommand('vscode.executeDefinitionProvider',
+        library.uri, new vscode.Position(0, 13));
+      assert.ok(targets.some(d => (d.uri || d.targetUri).fsPath === core),
+        'Standard library imports should stay in the checkout');
+      assert.ok(!libraryErrors().some(d => d.code === 'PARSE-BASE-002'),
+        'From is legal in std::lmk::base');
+      await vscode.commands.executeCommand('workbench.action.closeActiveEditor');
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }

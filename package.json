@@ -2,7 +2,7 @@
   "name": "landmark",
   "displayName": "Landmark",
   "description": "Landmark syntax highlighting, live diagnostics, completions, hover information and go to definition.",
-  "version": "0.0.5",
+  "version": "0.0.6",
   "engines": {
     "vscode": "^1.82.0"
   },

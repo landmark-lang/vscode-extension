@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.6
+
+- Fixed false reserved identifier errors when editing a standard library checkout outside `$LMK_HOME/std`. Imports within the checkout now resolve to its own sources.
+
 ## 0.0.5
 
 **Setup** — Requires VS Code 1.82 or later. Install the extension for your host platform and set `LMK_HOME` to the Landmark installation directory before starting VS Code. The language server reads the standard library from `$LMK_HOME/std`.
