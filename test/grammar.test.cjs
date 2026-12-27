@@ -225,3 +225,19 @@ test('multiline generics and incomplete edits recover at a block boundary', () =
     for (const name of ['retry', '1', '2'])
         assert.equal(tokens.find(t => t.text === name).scopes.length, 2);
 });
+
+test('documentation scopes distinguish tags and ordinary comments', () => {
+    const tokens = tokenize([
+        '/// @param count Number of items.',
+        '/** @returns An item. */',
+        '// @param ignored',
+        '//// divider',
+        'fn read(count: int): int { return count; }'
+    ].join('\n'));
+    expect(tokens, '@param', 'storage.type.documentation');
+    expect(tokens, 'count', 'variable.parameter.documentation');
+    expect(tokens, '@returns', 'storage.type.documentation');
+    expect(tokens, '// @param ignored', 'comment.line.double-slash');
+    expect(tokens, '//// divider', 'comment.line.double-slash');
+    expect(tokens, 'read', 'entity.name.function');
+});

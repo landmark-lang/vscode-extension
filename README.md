@@ -13,6 +13,27 @@ test -f "$LMK_HOME/std/std.lmk"
 
 Fully quit VS Code, then launch it from that shell with `code /path/to/your/project`. If you use a desktop launcher, make sure it also passes `LMK_HOME` to the extension host. The server looks for `$LMK_HOME/std/std.lmk`. If that file is missing it warns once and keeps local syntax and navigation available. For Remote SSH, containers or WSL, set the variable in the remote environment.
 
+## Documentation comments
+
+Write `///` lines or a `/** … */` block immediately above a declaration, before attributes and visibility modifiers. Use Markdown, including fenced examples. A single `///` line separates paragraphs. A blank source line or an ordinary comment ends the association.
+
+```landmark
+/// Repeat a message on standard output.
+/// @param message Text to print.
+/// @param count Number of lines to write.
+/// @returns The number of lines written.
+fn repeat(message: string, count: int): int {
+    let mut i = 0;
+    while i < count {
+        Console::printLine(message);
+        i += 1;
+    }
+    return i;
+}
+```
+
+Hover over the name or expand a completion to read its documentation. Type `(` or `,` inside a call, or run **Trigger Parameter Hints**, to see the current signature and parameter. Method calls omit the implicit `this` parameter. Parameter names in `@param` tags must match the declaration.
+
 ## Editing
 
 Use **Format Document** to apply Rust-style spacing and indentation. The formatter respects your tab size, tabs or spaces, and line endings. It preserves literal spelling and comments, and skips documents with unmatched delimiters or lexer errors. To enable formatting on save just for Landmark, use the following VS Code settings.

@@ -27,6 +27,14 @@ exports.run = async () => {
   const position = doc.positionAt(doc.getText().indexOf('printLine'));
   const list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, position);
   assert.ok(list.items.some(item => item.label === 'printLine'), 'SDK completion missing');
+  const documented = list.items.find(item => item.label === 'printLine');
+  assert.ok(documented.documentation?.value?.includes('standard output'), 'Missing completion documentation');
+  const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, position);
+  assert.ok(hovers.some(h => h.contents.some(v => v.value?.includes('standard output'))), 'Missing hover documentation');
+  const signature = await vscode.commands.executeCommand('vscode.executeSignatureHelpProvider',
+    doc.uri, doc.positionAt(doc.getText().indexOf('("ok")') + 1));
+  assert.ok(signature.signatures[0].parameters[0].documentation.value.includes('newline'),
+    'Missing parameter documentation');
   const defs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, position);
   const expected = require('node:path').join(process.env.LMK_HOME, 'std', 'lmk', 'env.lmk');
   assert.ok(defs.some(d => (d.uri || d.targetUri).fsPath === expected),

@@ -3,6 +3,25 @@
         "lineComment": "//",
         "blockComment": ["/*", "*/"]
     },
+    "onEnterRules": [
+        {
+            "beforeText": "^\\s*///(?!/).+",
+            "action": { "indent": "none", "appendText": "/// " }
+        },
+        {
+            "beforeText": "^\\s*/\\*\\*(?!/)(?:(?!\\*/).)*$",
+            "afterText": "^\\s*\\*/",
+            "action": { "indent": "indentOutdent", "appendText": " * " }
+        },
+        {
+            "beforeText": "^\\s*/\\*\\*(?!/)(?:(?!\\*/).)*$",
+            "action": { "indent": "none", "appendText": " * " }
+        },
+        {
+            "beforeText": "^\\s*\\* (?:(?!\\*/).)*$",
+            "action": { "indent": "none", "appendText": "* " }
+        }
+    ],
     "brackets": [
         ["{", "}"],
         ["[", "]"],

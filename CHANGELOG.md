@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.8
+
+- Show Markdown from `///` and `/** … */` comments in hover cards and completion details, including documentation from imported modules and the standard library.
+- Added signature help on `(` and `,` with overloads, active parameter highlighting, `@param` descriptions and `@returns` documentation.
+- Continue documentation comments when pressing Enter and highlight documentation tags.
+
 ## 0.0.7
 
 - Added **Format Document** with Rust-style block layout and operator spacing. It shares the formatter used by `lmc fmt` and respects the editor's indentation settings.

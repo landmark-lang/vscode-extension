@@ -16,15 +16,32 @@
 	"repository": {
 		"comments": {
 			"patterns": [
-				{ "name": "comment.line.documentation.lmk", "match": "///.*$" },
+				{
+					"name": "comment.line.documentation.lmk",
+					"begin": "///(?!/)",
+					"end": "$",
+					"patterns": [{ "include": "#documentation-tags" }]
+				},
 				{ "name": "comment.line.double-slash.lmk", "match": "//.*$" },
 				{
 					"name": "comment.block.documentation.lmk",
-					"begin": "/\\*(?=\\*)",
+					"begin": "/\\*(?=\\*[^*/]|\\*$)",
 					"end": "\\*/",
-					"patterns": [{ "include": "#block-comment" }]
+					"patterns": [{ "include": "#block-comment" }, { "include": "#documentation-tags" }]
 				},
 				{ "include": "#block-comment" }
+			]
+		},
+		"documentation-tags": {
+			"patterns": [
+				{
+					"match": "(@param)\\s+([A-Za-z_][A-Za-z_0-9]*)",
+					"captures": {
+						"1": { "name": "storage.type.documentation.lmk" },
+						"2": { "name": "variable.parameter.documentation.lmk" }
+					}
+				},
+				{ "name": "storage.type.documentation.lmk", "match": "@returns?\\b" }
 			]
 		},
 		"block-comment": {
