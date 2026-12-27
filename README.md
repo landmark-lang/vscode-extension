@@ -13,6 +13,23 @@ test -f "$LMK_HOME/std/std.lmk"
 
 Fully quit VS Code, then launch it from that shell with `code /path/to/your/project`. If you use a desktop launcher, make sure it also passes `LMK_HOME` to the extension host. The server looks for `$LMK_HOME/std/std.lmk`. If that file is missing it warns once and keeps local syntax and navigation available. For Remote SSH, containers or WSL, set the variable in the remote environment.
 
+## Editing
+
+Use **Format Document** to apply Rust-style spacing and indentation. The formatter respects your tab size, tabs or spaces, and line endings. It preserves literal spelling and comments, and skips documents with unmatched delimiters or lexer errors. To enable formatting on save just for Landmark, use the following VS Code settings.
+
+```json
+{
+  "[lmk]": {
+    "editor.defaultFormatter": "nemesys.landmark",
+    "editor.formatOnSave": true,
+    "editor.insertSpaces": true,
+    "editor.tabSize": 4
+  }
+}
+```
+
+Hover over any part of a chain such as `this.child.read().value` to inspect its type. The server checks write permissions and visibility while you edit, including in methods without callers. Compiler checks refine overloads and generic instantiations when the program is complete enough to resolve them.
+
 ## Example
 
 ```landmark

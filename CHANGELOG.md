@@ -2,6 +2,9 @@
 
 ## 0.0.6
 
+- Added Format Document with Rust-style block layout, operator spacing and indentation that respects the editor settings.
+- Added checks for immutable assignments and inaccessible members while editing unfinished or uninstantiated generic code. Hover, Go to Definition and completion now follow chains of fields and method results.
+- Check uncalled concrete methods when editing the standard library and offer completion for the `#stringify` attribute.
 - Fixed false reserved identifier errors when editing a standard library checkout outside `$LMK_HOME/std`. Imports within the checkout now resolve to its own sources.
 
 ## 0.0.5

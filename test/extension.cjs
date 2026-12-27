@@ -54,6 +54,32 @@ exports.run = async () => {
       doc.uri, doc.positionAt(doc.getText().length));
     return completions.items.some(item => item.label === 'unwrap' && item.detail.includes('int'));
   });
+  // Exercise inference even when the generic has no callers. The last
+  // identifier in a chain should have its own type and source location.
+  await replace([
+    'class Leaf { public n: int; exclusive key: int; public fn read(this): int { return this.n; } }',
+    'class Tree[type T] { public leaf: Leaf; public fn get(this): Leaf { return this.leaf; }',
+    'public fn probe(this) { let fixed = this.leaf.n; fixed = 1;',
+    'let value = this.get().n; let result = this.leaf.read(); let bad = this.get().key; } }'
+  ].join('\n'));
+  await until('generic scope and mutability diagnostics', () =>
+    issues().some(d => d.message.includes('mutable location')) &&
+    issues().some(d => d.message.includes('exclusive Leaf.key')));
+  for (const chain of ['this.leaf.n', 'this.get().n', 'this.leaf.read']) {
+    const offset = doc.getText().indexOf(chain) + chain.lastIndexOf('.') + 1;
+    const at = doc.positionAt(offset);
+    const hover = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, at);
+    assert.ok(hover.some(h => h.contents.some(v => v.value?.includes('int'))), 'Missing hover for ' + chain);
+    const defs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, at);
+    assert.ok(defs.some(d => (d.range || d.targetRange).start.line === 0), 'Missing definition for ' + chain);
+  }
+  await replace('fn main(){let message="🌊";}');
+  const edits = await vscode.commands.executeCommand('vscode.executeFormatDocumentProvider',
+    doc.uri, { tabSize: 4, insertSpaces: true });
+  // VS Code may minimize the server's replacement into several small edits.
+  assert.ok(edits.length);
+  await editor.edit(builder => edits.forEach(edit => builder.replace(edit.range, edit.newText)));
+  assert.equal(doc.getText().replaceAll('\r\n', '\n'), 'fn main() {\n    let message = "🌊";\n}\n');
   await replace('fn main() {}');
   await vscode.commands.executeCommand('landmark.restartLanguageServer');
   const symbols = await vscode.commands.executeCommand('vscode.executeDocumentSymbolProvider', doc.uri);
