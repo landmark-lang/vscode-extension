@@ -103,6 +103,12 @@ The **Landmark: Restart Language Server** command restarts the process and resyn
 - `landmark.server.path` overrides the bundled executable.
 - `landmark.packageLibrary.path` selects the installed packages folder. The default is `LMK_LIB` if set, otherwise `$LMK_HOME/lib`.
 
+## Threads and channels
+
+The server checks `Thread::start` against the installed SDK. Use a named entry function without captures. Inputs can include copied scalars and synchronized `IntChannel` or `AtomicInt` handles. The checker follows fields and enum payloads to find loop-owned values such as references, arrays, strings, tasks and sockets. Results must contain only copied scalar values. A direct launch from a global initializer fails at runtime and appears in Problems.
+
+A dedicated thread has its own event loop. Its joining task supports `cancel()`, `timeout(ctx, ms)` and `outcome(ctx)`. A pool job submitted through `parallel` cannot suspend. Inside such a job the server limits channel completions to `trySend`, `receiveOr`, `size`, `isClosed` and `close`. Use `send` and `receive` on an event loop when work needs to wait for a peer.
+
 ## C imports and core packages
 
 Use `#header("name.h")` above an `unsafe foreign fn`. The editor offers `#symbol` for a C name and `#cSize` for `size_t` slots. Calls require an `unsafe` block or function. The editor never runs C to check a document. Use `lmc build` for native signature and linker diagnostics.

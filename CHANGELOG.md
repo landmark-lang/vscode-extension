@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.10
+
+- Check `Thread::start` entries, captures, inputs and results against the compiler's thread transfer rules. Diagnose direct launches in global initializers.
+- Restrict channel completions in `parallel` workers to the operations supported by the worker pool. Dedicated threads retain the full suspending channel API.
+- Show task methods on thread joins while editing and explain the per-loop lifetime of `__static` on hover.
+
 ## 0.0.9
 
 - Find `LMK_HOME` from an interactive login shell on desktop launches, including zsh profiles. Support an explicit `landmark.home` setting and discovery through an installed `lmc` on PATH.

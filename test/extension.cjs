@@ -54,6 +54,39 @@ exports.run = async () => {
   await replace('fn main() { let x = __object; let y = comptime(1 / 0); }');
   await until('semantic checks', () => issues().some(d => d.message.includes('enclosing receiver')) &&
     issues().some(d => d.message.includes('division by zero')));
+  // The bundled server must understand the installed SDK's thread
+  // intrinsics, even when all source comes from an unsaved document.
+  await replace([
+    'fn read(q: IntChannel): int { return q.receive().unwrap(); }',
+    'fn inspect(p: Ref[int]): int { return 1; }',
+    'fn main() {',
+    '    let x = 42;',
+    '    let a = Thread::start(__local, inspect, copy(__local, x));',
+    '    let b = Thread::start(__local, fn(): int { return x; });',
+    '    let c = parallel(__local, read, IntChannel::new(__local, 1));',
+    '}'
+  ].join('\n'));
+  await until('thread transfer and worker isolation diagnostics', () =>
+    issues().some(d => d.message.includes('cannot transfer Ref[int]')) &&
+    issues().some(d => d.message.includes('named function without captures')) &&
+    issues().some(d => d.message.includes('Worker isolation')));
+  const channelMembers = async () => {
+    const at = doc.positionAt(doc.getText().indexOf('q.receive') + 2);
+    const list = await vscode.commands.executeCommand('vscode.executeCompletionItemProvider', doc.uri, at);
+    return list.items.map(item => item.label);
+  };
+  await until('non-suspending pool channel completions', async () => {
+    const names = await channelMembers();
+    return names.includes('receiveOr') && !names.includes('receive') && !names.includes('send');
+  });
+  await replace('fn read(q: IntChannel): int { return q.receive().unwrap(); }\n' +
+    'fn main() { let join = Thread::start(__local, read, IntChannel::new(__local, 1)); }');
+  await until('dedicated loop inference and cleared worker errors', async () => {
+    const at = doc.positionAt(doc.getText().indexOf('join ='));
+    const hovers = await vscode.commands.executeCommand('vscode.executeHoverProvider', doc.uri, at);
+    return !issues().length && (await channelMembers()).includes('receive') &&
+      hovers.some(h => h.contents.some(v => v.value?.includes('Task[int]')));
+  });
   await replace('fn pick(x: int): int { return x; }\nfn pick(x: string): string { return x; }\n' +
     'fn main() { let s = pick("ok"); }');
   await until('selected overload', async () => {
