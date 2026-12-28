@@ -11,7 +11,26 @@ export LMK_HOME="$PWD"
 test -f "$LMK_HOME/std/std.lmk"
 ```
 
-Fully quit VS Code, then launch it from that shell with `code /path/to/your/project`. If you use a desktop launcher, make sure it also passes `LMK_HOME` to the extension host. The server looks for `$LMK_HOME/std/std.lmk`. If that file is missing it warns once and keeps local syntax and navigation available. For Remote SSH, containers or WSL, set the variable in the remote environment.
+The extension uses the following search order.
+
+1. The machine setting `landmark.home`, when configured.
+2. `LMK_HOME` inherited by the extension host.
+3. On macOS and Linux, `LMK_HOME` from an interactive login shell. This reads `.zshrc` for zsh even when you launch VS Code from the desktop. Discovery runs in your home directory and waits up to five seconds.
+4. The installation containing `bin/lmc` on the extension host's `PATH`. The extension follows symbolic links without running the compiler.
+
+Use **Landmark: Restart Language Server** after changing a shell profile. To select an installation directly, set the following in User Settings on the machine running the extension. For Remote SSH, containers or WSL, use the remote installation path.
+
+```json
+{
+  "landmark.home": "/absolute/path/to/Landmark"
+}
+```
+
+Choose the directory containing `std`. Hosted packages load `std/std.lmk` and core packages load `std/core.lmk`. Without an SDK the editor can still check local syntax and simple primitive assignments. Project type checking requires a matching installation.
+
+## Create a project
+
+Run `lmc new hello` to create an application or `lmc new --lib math` to create a library. Open the resulting directory in VS Code. Applications start in `src/main.lmk` and libraries in `src/lib.lmk`. Use `lmc build` from the project directory to produce native output.
 
 ## Documentation comments
 
@@ -74,12 +93,13 @@ The grammar recognizes square-bracket generics, base implementations, attributes
 
 Open the project folder to resolve local imports. Type `Console::` for static functions, `.` after a typed variable for its members or `#` for declaration attributes. Use **F12** on a symbol to jump to its definition, including SDK declarations. Unsaved files and unfinished functions support navigation.
 
-Live checks cover syntax, generic constraints and inference, overload resolution, visibility, lifetime contexts and mandatory `comptime` evaluation. Diagnostics include unopened package sources and follow unsaved edits across imports. The server verifies installed dependencies against `config.json` and an existing `lmk.lock`. Install external packages separately.
+The compiler checks declarations, assignments, return types, arguments, generic constraints, overloads, visibility, lifetimes and mandatory `comptime` evaluation. The Problems panel includes unopened sources and follows unsaved edits across imports. When you open a single source file, the server checks its package entry point for concrete generic calls. Test sources use the same discovery rules and in-memory test entry point as `lmc test`. Tests never execute during editing. The server verifies installed dependencies against `config.json` and an existing `lmk.lock`. Install external packages separately.
 
 When editing an incomplete expression, completion and navigation can fall back to the local index. A worker timeout leaves syntax features available. Native compilation, linking and execution still require a build. Legacy `.lmia` files retain syntax highlighting.
 
 The **Landmark: Restart Language Server** command restarts the process and resynchronizes open files. The following optional machine settings accept absolute paths.
 
+- `landmark.home` selects the SDK and overrides automatic discovery.
 - `landmark.server.path` overrides the bundled executable.
 - `landmark.packageLibrary.path` selects the installed packages folder. The default is `LMK_LIB` if set, otherwise `$LMK_HOME/lib`.
 

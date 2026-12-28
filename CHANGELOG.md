@@ -2,6 +2,9 @@
 
 ## 0.0.9
 
+- Find `LMK_HOME` from an interactive login shell on desktop launches, including zsh profiles. Support an explicit `landmark.home` setting and discovery through an installed `lmc` on PATH.
+- Report compiler type errors across unsaved files, nested project folders and test suites. Check initializers, assignments, calls and returns, and keep checking independent declarations after an error.
+- Preserve diagnostics in files with object literals ending in member access. Show related compiler locations and distinguish multiple mismatches on one line.
 - Show `unsafe` and `foreign` in function signatures and offer `#header`, `#symbol` and `#cSize` completions for C imports.
 - Diagnose unsafe calls outside an unsafe block or function. Header checks run during the native build.
 - Follow the package's `"prelude": "core"` setting in diagnostics, completion and navigation.
