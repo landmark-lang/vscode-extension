@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.9
+
+- Show `unsafe` and `foreign` in function signatures and offer `#header`, `#symbol` and `#cSize` completions for C imports.
+- Diagnose unsafe calls outside an unsafe block or function. Header checks run during the native build.
+- Follow the package's `"prelude": "core"` setting in diagnostics, completion and navigation.
+
 ## 0.0.8
 
 - Show Markdown from `///` and `/** … */` comments in hover cards and completion details, including documentation from imported modules and the standard library.

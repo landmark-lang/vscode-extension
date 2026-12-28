@@ -12,8 +12,12 @@ async function until(description, check) {
 }
 
 exports.run = async () => {
-  assert.ok(process.env.LMK_HOME, 'LMK_HOME missing in the extension host');
-  assert.ok(require('node:fs').existsSync(require('node:path').join(process.env.LMK_HOME, 'std', 'std.lmk')),
+  // Simulate launching a GUI without LMK_HOME. Keep the expected path
+  // separate so the client has to discover it through the user's shell.
+  const sdk = process.env.LANDMARK_TEST_SDK || process.env.LMK_HOME;
+  assert.ok(sdk, 'Set LANDMARK_TEST_SDK or LMK_HOME for the smoke test');
+  if (process.env.LANDMARK_TEST_SDK) delete process.env.LMK_HOME;
+  assert.ok(require('node:fs').existsSync(require('node:path').join(sdk, 'std', 'std.lmk')),
     'LMK_HOME does not contain std/std.lmk');
   const doc = await vscode.workspace.openTextDocument({
     language: 'lmk', content: 'fn main() { let value: int = "hello"; }'
@@ -36,11 +40,17 @@ exports.run = async () => {
   assert.ok(signature.signatures[0].parameters[0].documentation.value.includes('newline'),
     'Missing parameter documentation');
   const defs = await vscode.commands.executeCommand('vscode.executeDefinitionProvider', doc.uri, position);
-  const expected = require('node:path').join(process.env.LMK_HOME, 'std', 'lmk', 'env.lmk');
+  const expected = require('node:path').join(sdk, 'std', 'lmk', 'env.lmk');
   assert.ok(defs.some(d => (d.uri || d.targetUri).fsPath === expected),
     'SDK definition must resolve under LMK_HOME/std');
   const replace = text => editor.edit(edit => edit.replace(
     new vscode.Range(doc.positionAt(0), doc.positionAt(doc.getText().length)), text));
+  await replace('fn number(): int { return "bad"; }\n' +
+    'fn main() { let mut x = 0; x = false; Console::printLine(true); }');
+  await until('return, assignment and argument errors', () =>
+    issues().some(d => d.message.includes('Expected int, got string')) &&
+    issues().some(d => d.message.includes('Expected int, got boolean')) &&
+    issues().some(d => d.message.includes('No compatible function')));
   await replace('fn main() { let x = __object; let y = comptime(1 / 0); }');
   await until('semantic checks', () => issues().some(d => d.message.includes('enclosing receiver')) &&
     issues().some(d => d.message.includes('division by zero')));

@@ -83,6 +83,12 @@ The **Landmark: Restart Language Server** command restarts the process and resyn
 - `landmark.server.path` overrides the bundled executable.
 - `landmark.packageLibrary.path` selects the installed packages folder. The default is `LMK_LIB` if set, otherwise `$LMK_HOME/lib`.
 
+## C imports and core packages
+
+Use `#header("name.h")` above an `unsafe foreign fn`. The editor offers `#symbol` for a C name and `#cSize` for `size_t` slots. Calls require an `unsafe` block or function. The editor never runs C to check a document. Use `lmc build` for native signature and linker diagnostics.
+
+Set `"prelude": "core"` in `config.json` to limit automatic imports for a package. The default hosted prelude includes the core APIs.
+
 ## Developing the extension
 
 Use Node.js 22, a current stable Rust toolchain and sibling `compiler`, `lib`, `language-server` and `std` directories. Run these commands from the extension directory.
