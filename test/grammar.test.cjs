@@ -241,3 +241,8 @@ test('documentation scopes distinguish tags and ordinary comments', () => {
     expect(tokens, '//// divider', 'comment.line.double-slash');
     expect(tokens, 'read', 'entity.name.function');
 });
+
+test('library visibility is a namespace modifier', () => {
+    const tokens = tokenize('__library__ class Record { __library__ public value: int; }');
+    for (const index of [0, 1]) expect(tokens, '__library__', 'storage.modifier', index);
+});

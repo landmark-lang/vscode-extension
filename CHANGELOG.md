@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.11
+
+- Highlight and complete `__library__`. Check library access in diagnostics and hide inaccessible symbols from completions, including standard library members.
+
 ## 0.0.10
 
 - Check `Thread::start` entries, captures, inputs and results against the compiler's thread transfer rules. Diagnose direct launches in global initializers.

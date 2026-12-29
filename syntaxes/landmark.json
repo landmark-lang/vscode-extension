@@ -152,7 +152,7 @@
 				{ "name": "keyword.control.lmk", "match": "\\b(?:if|else|when|match|while|forever|break|continue|return|defer|await)\\b" },
 				{ "name": "keyword.control.import.lmk", "match": "\\bimport\\b" },
 				{ "name": "keyword.other.lmk", "match": "\\b(?:impl|for)\\b" },
-				{ "name": "storage.modifier.lmk", "match": "\\b(?:export|unsafe|internal|__declared|public|exclusive|classified|mut|final|foreign|comptime)\\b" },
+				{ "name": "storage.modifier.lmk", "match": "\\b(?:export|unsafe|internal|__library__|__declared|public|exclusive|classified|mut|final|foreign|comptime)\\b" },
 				{ "name": "variable.language.this.lmk", "match": "\\bthis\\b" },
 				{ "name": "storage.type.lmk", "match": "\\b(?:Self|Base|tuple)\\b" },
 				{ "name": "keyword.operator.word.lmk", "match": "\\b(?:is|as|sizeof|typeof|typename|ref)\\b" },
