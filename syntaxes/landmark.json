@@ -4,6 +4,7 @@
 	"scopeName": "source.lmk",
 	"patterns": [
 		{ "include": "#comments" },
+		{ "include": "#assembly" },
 		{ "include": "#strings" },
 		{ "include": "#attributes" },
 		{ "include": "#declarations" },
@@ -49,6 +50,57 @@
 			"begin": "/\\*",
 			"end": "\\*/",
 			"patterns": [{ "include": "#block-comment" }]
+		},
+		"assembly": {
+			"name": "meta.assembly.lmk",
+			"begin": "(?<![.\\w:])(asm)\\b\\s*(?:(volatile)\\b\\s*)?(\\()",
+			"beginCaptures": {
+				"1": {
+					"name": "keyword.other.asm.lmk"
+				},
+				"2": {
+					"name": "storage.modifier.volatile.lmk"
+				},
+				"3": {
+					"name": "punctuation.section.group.begin.lmk"
+				}
+			},
+			"end": "(?=[:);}])",
+			"patterns": [
+				{
+					"include": "#comments"
+				},
+				{
+					"name": "string.assembly.lmk",
+					"begin": "([\"`])",
+					"end": "\\1",
+					"patterns": [
+						{
+							"include": "#escapes"
+						},
+						{
+							"name": "variable.parameter.assembly.lmk",
+							"match": "%[a-zA-Z]?(?:\\[[a-zA-Z_]\\w*\\]|\\d+)|%="
+						},
+						{
+							"name": "variable.other.register.assembly.lmk",
+							"match": "(?i)(?:%%?[a-z][a-z0-9]*|\\b(?:[xwvsdqbr]\\d+|sp|[wx]zr|lr|fp|[er]?(?:[abcd]x|[sd]i|[bs]p)|[xyz]mm\\d+|[ast]\\d+|ra|zero)\\b)"
+						},
+						{
+							"name": "constant.numeric.assembly.lmk",
+							"match": "[#$]?-?\\b(?:0[xX][\\da-fA-F]+|\\d+)\\b"
+						},
+						{
+							"name": "entity.name.label.assembly.lmk",
+							"match": "[\\w.]+(?=:)"
+						},
+						{
+							"name": "keyword.control.instruction.assembly.lmk",
+							"match": "\\b[a-zA-Z][\\w.]*\\b"
+						}
+					]
+				}
+			]
 		},
 		"strings": {
 			"patterns": [
@@ -175,13 +227,14 @@
 				{ "include": "#type-arguments" },
 				{ "name": "support.type.primitive.lmk", "match": "\\b(?:any|boolean|byte|string|u?int(?:16|32|64|128)?|float(?:32|64))\\b" },
 				{ "name": "constant.language.variant.lmk", "match": "\\b(?:None|Some|Okay|Err|Completed|Failed|Cancelled)\\b" },
-				{ "name": "support.class.lmk", "match": "\\b(?:Array|List|Option|Result|Error|Never|Unit|Ref|ByteArray|Context|Lifetime|Task|TaskOutcome|Promise|TaskGroup|CancellationSource|CancellationToken|Mutex|AtomicInt|IntChannel|TypeInfo|Environment|Console)\\b" },
+				{ "name": "support.class.lmk", "match": "\\b(?:Array|List|Option|Result|Error|Never|Unit|Deflate|Zlib|Gzip|Zstd|Ref|ByteArray|Context|Lifetime|Task|TaskOutcome|Promise|TaskGroup|CancellationSource|CancellationToken|Mutex|AtomicInt|IntChannel|TypeInfo|Environment|Console)\\b" },
 				{ "name": "entity.name.type.lmk", "match": "\\b_*[A-Z][A-Za-z_0-9]*\\b" },
 				{ "name": "entity.name.namespace.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*::)" },
 				{ "name": "support.function.lmk", "match": "(?<![.:])\\b(?:try|catch|raise|panic|new|delete|copy|move|spawn|sleep|parallel|yieldNow|monotonicMilliseconds)\\b(?=\\s*[\\[(])" },
 				{ "name": "entity.name.function.call.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*(?:\\[[A-Za-z_0-9\\[\\]?:,\\s]+\\]\\s*)?\\()" },
 				{ "name": "variable.other.property.lmk", "match": "(?<=\\.)[A-Za-z_][A-Za-z_0-9]*" },
 				{ "name": "variable.language.wildcard.lmk", "match": "\\b_\\b|\\?" },
+				{ "name": "variable.parameter.pattern.lmk", "match": "\\b[a-z_][a-zA-Z_0-9]*\\b(?=\\s*=>)" },
 				{ "name": "variable.other.readwrite.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b" }
 			]
 		},

@@ -70,6 +70,12 @@ Use **Format Document** to apply Rust-style spacing and indentation. The formatt
 
 Hover over any part of a chain such as `this.child.read().value` to inspect its type. The server checks write permissions and visibility while you edit, including in methods without callers. Compiler checks refine overloads and generic instantiations when the program is complete enough to resolve them.
 
+### Self and match expressions
+
+Hover over `Self` to see the enclosing type, including generic arguments. Go to Definition opens its declaration. Type `Self::` to complete associated functions and enum variants. Type `this.` to complete instance members.
+
+A missing match arm produces a diagnostic naming the uncovered variants. Use a final `_ => expression` to ignore the remaining cases or `other => expression` to use the entire value as `other` inside that arm.
+
 ## Example
 
 ```landmark
@@ -114,6 +120,10 @@ A dedicated thread has its own event loop. Its joining task supports `cancel()`,
 Use `#header("name.h")` above an `unsafe foreign fn`. The editor offers `#symbol` for a C name and `#cSize` for `size_t` slots. Calls require an `unsafe` block or function. The editor never runs C to check a document. Use `lmc build` for native signature and linker diagnostics.
 
 Set `"prelude": "core"` in `config.json` to limit automatic imports for a package. The default hosted prelude includes the core APIs.
+
+Use `if comptime(Target::arch() == "aarch64")` to select instructions. The editor evaluates `Target::os()`, `Target::arch()`, `Target::freestanding()` and manifest target conditions for its hosted platform. A cross build or a custom `CC` can select a different target.
+
+Inside an unsafe scope, `asm("add %0, %0, #1" : "+r"(value));` uses a mutable register operand on AArch64. VS Code highlights instructions and placeholders in double-quoted and multiline assembly templates. Landmark checks operand types and mutability. Run `lmc build` for target-specific assembler diagnostics.
 
 ## Developing the extension
 

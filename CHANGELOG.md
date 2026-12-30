@@ -1,5 +1,19 @@
 # Change log
 
+## 0.0.14
+
+- Highlight `Zstd` alongside `Deflate`, `Zlib` and `Gzip` in Landmark code.
+
+## 0.0.13
+
+- Resolve `Self` to its enclosing type in generic methods, implementations, static calls and record literals. Preserve the type for hover, navigation and chained completions during edits.
+- Report missing enum variants and unreachable arms. Support `_` and whole-value bindings as final match arms.
+
+## 0.0.12
+
+- Highlight inline assembly instructions, symbolic operands, registers and immediates in quoted and multiline templates. Complete `asm` and show its syntax on hover.
+- Check unsafe scopes and assembly operands in the editor. Resolve `Target` queries and conditional package dependencies for the editor host without running native tools.
+
 ## 0.0.11
 
 - Highlight and complete `__library__`. Check library access in diagnostics and hide inaccessible symbols from completions, including standard library members.

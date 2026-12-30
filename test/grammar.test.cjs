@@ -246,3 +246,40 @@ test('library visibility is a namespace modifier', () => {
     const tokens = tokenize('__library__ class Record { __library__ public value: int; }');
     for (const index of [0, 1]) expect(tokens, '__library__', 'storage.modifier', index);
 });
+
+test('assembly scopes end before constraints and Landmark operands', () => {
+    const tokens = tokenize([
+        'unsafe {',
+        '    asm volatile("add %[dst], x0, #2" : [dst] "=r"(result));',
+        '    asm(',
+        '        `movq %0, %%rax',
+        '         nop` :: "r"(result) : "rax");',
+        '    let plain = "nop";',
+        '}'
+    ].join('\n'));
+    expect(tokens, 'asm', 'keyword.other.asm');
+    expect(tokens, 'volatile', 'storage.modifier.volatile');
+    expect(tokens, 'add', 'keyword.control.instruction.assembly');
+    expect(tokens, '%[dst]', 'variable.parameter.assembly');
+    expect(tokens, '%0', 'variable.parameter.assembly');
+    expect(tokens, 'x0', 'variable.other.register.assembly');
+    expect(tokens, '%%rax', 'variable.other.register.assembly');
+    expect(tokens, '#2', 'constant.numeric.assembly');
+    expect(tokens, 'nop', 'keyword.control.instruction.assembly');
+    expect(tokens, 'nop', 'string.quoted.double', 1);
+    assert.ok(!tokens.some(t => t.text === 'result' && t.scopes.includes('meta.assembly.lmk')));
+});
+
+test('Self, whole-value patterns and compression types', () => {
+    const tokens = tokenize([
+        'fn start(): Self { return Self::new(); }',
+        'let n = match item { Some(_) => 0, rest => rest.unwrap(), };',
+        'let packed = Gzip::compress(__local, bytes);',
+        'let data = Zstd::decompress(__local, input, 4096);'
+    ].join('\n'));
+    expect(tokens, 'Self', 'storage.type', 1);
+    expect(tokens, '_', 'variable.language.wildcard');
+    expect(tokens, 'rest', 'variable.parameter.pattern');
+    expect(tokens, 'Gzip', 'support.class');
+    expect(tokens, 'Zstd', 'support.class');
+});
