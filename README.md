@@ -70,9 +70,13 @@ Use **Format Document** to apply Rust-style spacing and indentation. The formatt
 
 Hover over any part of a chain such as `this.child.read().value` to inspect its type. The server checks write permissions and visibility while you edit, including in methods without callers. Compiler checks refine overloads and generic instantiations when the program is complete enough to resolve them.
 
-### Self and match expressions
+### Receivers, Self and match expressions
 
 Hover over `Self` to see the enclosing type, including generic arguments. Go to Definition opens its declaration. Type `Self::` to complete associated functions and enum variants. Type `this.` to complete instance members.
+
+At the first parameter of a method, choose `comptime this` to require a receiver whose value is known at compile time. Other arguments can still be runtime values. For example, in `fn scale(comptime this, n: int): int`, the method can use `comptime(this.value)` while the caller supplies `n` at runtime. Hover over `this` to see the enclosing type. Signature help for `meter.scale(` shows `n` as the first argument.
+
+A compile-time receiver is read-only. To also accept a runtime receiver, provide an overload with `this`. The compiler selects the compile-time overload for a known receiver when both signatures otherwise match.
 
 A missing match arm produces a diagnostic naming the uncovered variants. Use a final `_ => expression` to ignore the remaining cases or `other => expression` to use the entire value as `other` inside that arm.
 

@@ -184,6 +184,14 @@
 			"endCaptures": { "0": { "name": "punctuation.section.parameters.end.lmk" } },
 			"patterns": [
 				{ "include": "#comments" },
+				{
+					"name": "meta.receiver.comptime.lmk",
+					"match": "\\b(comptime)\\s+(this)\\b",
+					"captures": {
+						"1": { "name": "storage.modifier.lmk" },
+						"2": { "name": "variable.language.this.lmk" }
+					}
+				},
 				{ "include": "#keywords" },
 				{ "name": "variable.parameter.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b(?=\\s*:(?![:=]))" },
 				{ "include": "#parameters" },

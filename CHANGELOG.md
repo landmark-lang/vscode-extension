@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.15
+
+- Recognize `comptime this` in method declarations, including generic methods and imported declarations. Offer receiver completion, highlight both keywords and flag `comptime mut this`.
+- Show compile-time receiver requirements in hover and signature help. Keep argument hints aligned with the values supplied by the caller.
+- Preserve chained completions when compile-time and runtime overloads share a result type, including `string.format`.
+
 ## 0.0.14
 
 - Highlight `Zstd` alongside `Deflate`, `Zlib` and `Gzip` in Landmark code.

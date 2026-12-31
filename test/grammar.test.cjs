@@ -80,6 +80,24 @@ test('ordinary identifiers, contextual lifetimes and receiver contexts', () => {
     expect(tokens, 'undefined', 'invalid.illegal.removed');
 });
 
+test('comptime receivers keep the modifier and instance scopes inside signatures', () => {
+    const tokens = tokenize([
+        'impl Counter {',
+        '    public fn read[type T](comptime this, n: T): T {',
+        '        let k = comptime(this.value); return n;',
+        '    }',
+        '    public fn make(comptime n: int): Self { return Self { value: n }; }',
+        '}'
+    ].join('\n'));
+    expect(tokens, 'comptime', 'storage.modifier');
+    expect(tokens, 'comptime', 'meta.receiver.comptime');
+    expect(tokens, 'this', 'variable.language.this');
+    expect(tokens, 'this', 'meta.receiver.comptime');
+    expect(tokens, 'this', 'variable.language.this', 1);
+    assert.deepEqual(tokens.filter(t => t.scopes.includes('meta.receiver.comptime.lmk'))
+        .map(t => t.text), ['comptime', 'this']);
+});
+
 test('base requirements, attributes, constraints and nested signatures', () => {
     const tokens = tokenize([
         'import "self:math" as calc;',
