@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.16
+
+- Resolve Git snapshots, local development paths and packages without a numeric version code using the compiler's project lock.
+- Recheck imports when `lmk.lock` changes and report missing or modified packages without contacting the Git server.
+
 ## 0.0.15
 
 - Recognize `comptime this` in method declarations, including generic methods and imported declarations. Offer receiver completion, highlight both keywords and flag `comptime mut this`.
