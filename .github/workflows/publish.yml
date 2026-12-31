@@ -1,0 +1,194 @@
+name: Build and publish Landmark VSIX
+
+on:
+  push:
+    tags: ['v*.*.*']
+  # Manual runs build and verify all packages without publishing.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vsix-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    name: Check version and pin stable sources
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.sources.outputs.version }}
+      server: ${{ steps.sources.outputs.server }}
+      compiler: ${{ steps.sources.outputs.compiler }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Resolve both branches once for the entire matrix
+        id: sources
+        env:
+          GH_TOKEN: ${{ secrets.LANDMARK_SDK_READ || github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -er '.version' package.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version to match package.json"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          resolve_stable() {
+            local repo="$1" key="$2" sha
+            if ! sha=$(gh api "repos/landmark-lang/$repo/git/ref/heads/stable" --jq '.object.sha'); then
+              echo "::error::Cannot read landmark-lang/$repo stable. Check the branch and LANDMARK_SDK_READ."
+              exit 1
+            fi
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+            echo "$key=$sha" >> "$GITHUB_OUTPUT"
+            echo "landmark-lang/$repo stable commit $sha" >> "$GITHUB_STEP_SUMMARY"
+          }
+          resolve_stable language-server server
+          resolve_stable compiler compiler
+
+  build:
+    name: Package ${{ matrix.target }}
+    needs: resolve
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: linux-x64
+            runner: ubuntu-22.04
+            rust: x86_64-unknown-linux-gnu
+          - target: linux-arm64
+            runner: ubuntu-22.04-arm
+            rust: aarch64-unknown-linux-gnu
+          - target: darwin-x64
+            runner: macos-15-intel
+            rust: x86_64-apple-darwin
+          - target: darwin-arm64
+            runner: macos-15
+            rust: aarch64-apple-darwin
+          - target: win32-x64
+            runner: windows-2025
+            rust: x86_64-pc-windows-msvc
+          - target: win32-arm64
+            runner: windows-11-arm
+            rust: aarch64-pc-windows-msvc
+    defaults:
+      run:
+        shell: bash
+        working-directory: vscode-extension
+    env:
+      RUSTUP_TOOLCHAIN: stable-${{ matrix.rust }}
+      TARGET: ${{ matrix.target }}
+      VSIX: landmark-${{ needs.resolve.outputs.version }}-${{ matrix.target }}.vsix
+    steps:
+      # Cargo resolves the server's landmark-frontend dependency at ../compiler.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: vscode-extension
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: landmark-lang/language-server
+          ref: ${{ needs.resolve.outputs.server }}
+          path: language-server
+          token: ${{ secrets.LANDMARK_SDK_READ || github.token }}
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: landmark-lang/compiler
+          ref: ${{ needs.resolve.outputs.compiler }}
+          path: compiler
+          token: ${{ secrets.LANDMARK_SDK_READ || github.token }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Install native Rust toolchain
+        run: rustup toolchain install "$RUSTUP_TOOLCHAIN" --profile minimal --no-self-update
+      # The initial stable server predates the frontend's tempfile and url
+      # dependencies. Supply only those lockfile changes for this revision.
+      - name: Complete the original stable server lockfile
+        if: needs.resolve.outputs.server == 'a850fd43f976c4f88a329eadcaf0ac9883653ffa'
+        working-directory: language-server
+        run: git apply --ignore-space-change ../vscode-extension/.github/language-server-a850fd43.lock.patch
+      - name: Install locked dependencies and test the extension
+        run: |
+          npm ci --ignore-scripts
+          npm test
+      # vsce runs vscode:prepublish, which builds the release server with --locked.
+      - name: Package and run the bundled server
+        run: |
+          mkdir -p dist
+          ./node_modules/.bin/vsce package --no-dependencies --target "$TARGET" --out "dist/$VSIX"
+          ${{ runner.os == 'Windows' && 'python' || 'python3' }} scripts/verify-vsix.py "$TARGET" "dist/$VSIX"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vsix-${{ matrix.target }}
+          path: vscode-extension/dist/${{ env.VSIX }}
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true
+
+  publish:
+    name: Publish to ${{ matrix.registry }}
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: [resolve, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        registry: [marketplace, open-vsx]
+    environment: ${{ matrix.registry }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: vsix-*
+          path: dist
+          merge-multiple: true
+      - name: Require the full release before uploading any package
+        env:
+          VERSION: ${{ needs.resolve.outputs.version }}
+        run: |
+          for target in {linux,darwin,win32}-{x64,arm64}; do
+            test -s "dist/landmark-$VERSION-$target.vsix" || { echo "::error::Missing $target"; exit 1; }
+          done
+          files=(dist/*.vsix)
+          [[ ${#files[@]} == 6 ]]
+          sha256sum "${files[@]}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Visual Studio Marketplace
+        if: matrix.registry == 'marketplace'
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          auth=()
+          if [[ -z "$VSCE_PAT" ]]; then auth=(--oidc); fi
+          ./node_modules/.bin/vsce publish "${auth[@]}" --skip-duplicate --packagePath dist/*.vsix
+      - name: Eclipse Open VSX
+        if: matrix.registry == 'open-vsx'
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          OVSX_REGISTRATION_CODE: ${{ secrets.OVSX_REGISTRATION_CODE }}
+        run: |
+          auth=()
+          if [[ -z "$OVSX_PAT" ]]; then auth=(--trusted-publishing); fi
+          ./node_modules/.bin/ovsx publish "${auth[@]}" --skip-duplicate --packagePath dist/*.vsix

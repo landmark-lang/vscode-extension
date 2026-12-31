@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.17
+
+- Package and verify native Landmark language servers for x64 and ARM64 on Windows, macOS and Linux. Publish the same platform packages to Visual Studio Marketplace and Eclipse Open VSX.
+
 ## 0.0.16
 
 - Resolve Git snapshots, local development paths and packages without a numeric version code using the compiler's project lock.

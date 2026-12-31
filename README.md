@@ -142,4 +142,6 @@ npm run build
 
 The build bundles the language client and compiles the Rust server for the host. Set `LMK_HOME` before launching VS Code for development. Press **F5** for an Extension Development Host. Use **Developer: Inspect Editor Tokens and Scopes** to inspect highlighting. For a smoke test, launch an isolated VS Code instance with this directory as `--extensionDevelopmentPath` and the absolute path of `test/extension.cjs` as `--extensionTestsPath`.
 
-Package separately for each host OS and architecture. For example, an Apple silicon Mac can run `vsce package --no-dependencies --target darwin-arm64`. The target label must match the binary built on that machine.
+Package separately for each host OS and architecture. For example, an Apple silicon Mac can run `npx vsce package --no-dependencies --target darwin-arm64`. The target label must match the binary built on that machine.
+
+The [release workflow](https://github.com/landmark-lang/vscode-extension/blob/stable/.github/RELEASING.md) builds x64 and ARM64 packages for Windows, macOS and Linux. A manual run produces downloadable VSIX files. A matching version tag publishes the verified files to Visual Studio Marketplace and Eclipse Open VSX.
