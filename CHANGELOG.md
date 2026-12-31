@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.18
+
+- Keep native language server builds reproducible when the compiler releases a new version. Packaging checks the pinned compiler and server together before building the VSIX.
+
 ## 0.0.17
 
 - Package and verify native Landmark language servers for x64 and ARM64 on Windows, macOS and Linux. Publish the same platform packages to Visual Studio Marketplace and Eclipse Open VSX.

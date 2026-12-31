@@ -119,6 +119,12 @@ jobs:
         if: needs.resolve.outputs.server == 'a850fd43f976c4f88a329eadcaf0ac9883653ffa'
         working-directory: language-server
         run: git apply --ignore-space-change ../vscode-extension/.github/language-server-a850fd43.lock.patch
+      # Only the local path version can follow a compiler release automatically.
+      # Require the server's reviewed lockfile for all dependency changes.
+      - name: Check the pinned server and compiler before packaging
+        run: |
+          node scripts/sync-frontend.cjs
+          cargo fetch --locked --manifest-path ../language-server/Cargo.toml --target "${{ matrix.rust }}"
       - name: Install locked dependencies and test the extension
         run: |
           npm ci --ignore-scripts
