@@ -3,8 +3,12 @@ name: Build and publish Landmark VSIX
 on:
   push:
     tags: ['v*.*.*']
-  # Manual runs build and verify all packages without publishing.
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish to both registries after verification (stable or matching release tag)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -20,6 +24,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       version: ${{ steps.sources.outputs.version }}
+      publish: ${{ steps.sources.outputs.publish }}
       server: ${{ steps.sources.outputs.server }}
       compiler: ${{ steps.sources.outputs.compiler }}
     steps:
@@ -30,15 +35,22 @@ jobs:
         id: sources
         env:
           GH_TOKEN: ${{ secrets.LANDMARK_SDK_READ || github.token }}
+          PUBLISH: ${{ (github.event_name == 'push' && github.ref_type == 'tag') || (github.event_name == 'workflow_dispatch' && inputs.publish) }}
         run: |
           set -euo pipefail
           version=$(jq -er '.version' package.json)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
-          if [[ "$GITHUB_EVENT_NAME" == push && "$GITHUB_REF_NAME" != "v$version" ]]; then
-            echo "::error::Expected tag v$version to match package.json"
-            exit 1
+          if [[ "$PUBLISH" == true ]]; then
+            if [[ "$GITHUB_REF" != "refs/tags/v$version" && "$GITHUB_REF" != refs/heads/stable ]]; then
+              echo "::error::Publish from stable or the matching release tag v$version."
+              exit 1
+            fi
+            echo "Publishing v$version to Visual Studio Marketplace and Open VSX after all six packages pass verification." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Build only. To publish, start a new run on stable with **Publish to both registries** selected or push tag v$version." >> "$GITHUB_STEP_SUMMARY"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "publish=$PUBLISH" >> "$GITHUB_OUTPUT"
           resolve_stable() {
             local repo="$1" key="$2" sha
             if ! sha=$(gh api "repos/landmark-lang/$repo/git/ref/heads/stable" --jq '.object.sha'); then
@@ -145,8 +157,12 @@ jobs:
 
   publish:
     name: Publish to ${{ matrix.registry }}
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: needs.resolve.outputs.publish == 'true'
     needs: [resolve, build]
+    # A manual release and a tag push can request the same version.
+    concurrency:
+      group: publish-${{ matrix.registry }}-${{ needs.resolve.outputs.version }}
+      cancel-in-progress: false
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:

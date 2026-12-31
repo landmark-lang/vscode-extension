@@ -144,4 +144,6 @@ The build bundles the language client and compiles the Rust server for the host.
 
 Package separately for each host OS and architecture. For example, an Apple silicon Mac can run `npx vsce package --no-dependencies --target darwin-arm64`. The target label must match the binary built on that machine.
 
-The [release workflow](https://github.com/landmark-lang/vscode-extension/blob/stable/.github/RELEASING.md) builds x64 and ARM64 packages for Windows, macOS and Linux. A manual run produces downloadable VSIX files. A matching version tag publishes the verified files to Visual Studio Marketplace and Eclipse Open VSX.
+The [release workflow](https://github.com/landmark-lang/vscode-extension/actions/workflows/publish.yml) builds x64 and ARM64 packages for Windows, macOS and Linux. Select **Run workflow** on `stable` and leave **Publish to both registries** unchecked to download and test the VSIX files.
+
+To release manually, start a new run on `stable` and select **Publish to both registries**. Pushing a tag matching the extension version, such as `v0.0.19`, also publishes automatically. Both routes require all six packages to pass verification before publishing to Visual Studio Marketplace and Eclipse Open VSX.

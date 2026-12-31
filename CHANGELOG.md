@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.19
+
+- Add an explicit publishing option to manual GitHub Actions runs. The run summary shows whether the verified packages will be published to Visual Studio Marketplace and Eclipse Open VSX.
+
 ## 0.0.18
 
 - Keep native language server builds reproducible when the compiler releases a new version. Packaging checks the pinned compiler and server together before building the VSIX.
