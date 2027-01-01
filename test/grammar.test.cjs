@@ -301,3 +301,15 @@ test('Self, whole-value patterns and compression types', () => {
     expect(tokens, 'Gzip', 'support.class');
     expect(tokens, 'Zstd', 'support.class');
 });
+
+test('inferred callback names stay distinct from function types and body references', () => {
+    const tokens = tokenize([
+        'let f: fn(int, Item) => int = fn(left, right) => left;',
+        'run(fn(value, scale: int) { return value; });'
+    ].join('\n'));
+    for (const name of ['left', 'right', 'value', 'scale'])
+        expect(tokens, name, 'variable.parameter');
+    for (const name of ['int', 'Item'])
+        assert.ok(!tokens.find(t => t.text === name).scopes.includes('variable.parameter.lmk'));
+    expect(tokens, 'left', 'variable.other.readwrite', 1);
+});

@@ -194,6 +194,11 @@
 				},
 				{ "include": "#keywords" },
 				{ "name": "variable.parameter.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*\\b(?=\\s*:(?![:=]))" },
+				{
+					"comment": "Bare callback names at a parameter boundary. Leave primitive and nominal types in fn(T) signatures to the type grammar.",
+					"match": "(?:^|(?<=[(,]))\\s*((?!(?:this|any|boolean|byte|string|u?int(?:16|32|64|128)?|float(?:32|64))\\b)[a-z_][A-Za-z_0-9]*)\\b(?=\\s*[,)]|\\s*$)",
+					"captures": { "1": { "name": "variable.parameter.lmk" } }
+				},
 				{ "include": "#parameters" },
 				{ "include": "$self" }
 			]

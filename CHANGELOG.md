@@ -1,5 +1,11 @@
 # Change log
 
+## 0.0.20
+
+- Highlight untyped callback parameters in arrow and block expressions.
+- Show inferred parameter types, definitions and member completions while editing callbacks. Carry generic substitutions through calls and method chains.
+- Use language server 0.1.1 with compiler 0.1.2 to check callback arguments, return types and generic constraints.
+
 ## 0.0.19
 
 - Add an explicit publishing option to manual GitHub Actions runs. The run summary shows whether the verified packages will be published to Visual Studio Marketplace and Eclipse Open VSX.
