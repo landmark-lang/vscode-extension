@@ -313,3 +313,18 @@ test('inferred callback names stay distinct from function types and body referen
         assert.ok(!tokens.find(t => t.text === name).scopes.includes('variable.parameter.lmk'));
     expect(tokens, 'left', 'variable.other.readwrite', 1);
 });
+
+test('atomic and shared types keep their SDK scopes in nested generics', () => {
+    const tokens = tokenize([
+        'let ready = AtomicBool::new(__local, false);',
+        'let local: OnceCell[int];',
+        'let shared: Option[SharedRef[string]];',
+        'let slot: AtomicRef[int];',
+        'let label = OnceLock[string]::new(__local);',
+        'let custom: SharedRefWrapper;'
+    ].join('\n'));
+    for (const name of ['AtomicBool', 'OnceCell', 'SharedRef', 'AtomicRef', 'OnceLock']) {
+        expect(tokens, name, 'support.class');
+    }
+    expect(tokens, 'SharedRefWrapper', 'entity.name.type');
+});

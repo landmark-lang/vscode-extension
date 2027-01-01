@@ -68,7 +68,9 @@ def verify(target, archive):
         path.write_bytes(data)
         path.chmod(0o755)
         version = subprocess.check_output([str(path), "--version"], timeout=15, text=True)
-        require(version.startswith("landmark-language-server "), "Unexpected server response")
+        # A valid native executable can still be an older stable release.
+        expected = "landmark-language-server " + manifest["landmarkToolchain"]["server"]
+        require(version.strip() == expected, f"Expected {expected}, found {version.strip()}")
         print(f"{target} verified with {version.strip()}")
 
 

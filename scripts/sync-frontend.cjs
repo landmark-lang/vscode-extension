@@ -26,6 +26,11 @@ if (require.main === module) {
     { cwd: path.join(root, 'compiler'), encoding: 'utf8' }));
   const frontend = metadata.packages.find(pkg => pkg.name === 'landmark-frontend');
   if (!frontend) throw new Error('Missing landmark-frontend in the pinned compiler');
+  // Lockfile alignment must never disguise an older compiler in a release.
+  const expected = require('../package.json').landmarkToolchain.frontend;
+  if (frontend.version !== expected) {
+    throw new Error(`Expected landmark-frontend ${expected}, found ${frontend.version}`);
+  }
   const file = path.join(root, 'language-server', 'Cargo.lock');
   const lock = fs.readFileSync(file, 'utf8');
   const updated = syncFrontend(lock, frontend.version);

@@ -115,7 +115,9 @@ The **Landmark: Restart Language Server** command restarts the process and resyn
 
 ## Threads and channels
 
-The server checks `Thread::start` against the installed SDK. Use a named entry function without captures. Inputs can include copied scalars and synchronized `IntChannel` or `AtomicInt` handles. The checker follows fields and enum payloads to find loop-owned values such as references, arrays, strings, tasks and sockets. Results must contain only copied scalar values. A direct launch from a global initializer fails at runtime and appears in Problems.
+The server checks `Thread::start` against the installed SDK. Use a named entry function without captures. Inputs can include copied scalars and synchronized handles such as `IntChannel`, `AtomicInt` and `AtomicBool`. The checker follows fields and enum payloads to find loop-owned values such as references, arrays, strings, tasks and sockets. Results must contain only copied scalar values. A direct launch from a global initializer fails at runtime and appears in Problems.
+
+With SDK ABI 6, use `SharedRef[T]` for an immutable snapshot, `AtomicRef[T]` to publish replacements and `OnceLock[T]` to initialize a value across threads. Keep `OnceCell[T]` on one loop. The Problems panel flags nested loop-local references in shared payloads. Use `deref(ctx)` to copy a shared string or array into the current loop. Pool workers can read fixed-size scalar snapshots using `SharedRef.deref()` and `AtomicRef.read()`.
 
 A dedicated thread has its own event loop. Its joining task supports `cancel()`, `timeout(ctx, ms)` and `outcome(ctx)`. A pool job submitted through `parallel` cannot suspend. Inside such a job the server limits channel completions to `trySend`, `receiveOr`, `size`, `isClosed` and `close`. Use `send` and `receive` on an event loop when work needs to wait for a peer.
 
@@ -144,6 +146,8 @@ The build bundles the language client and compiles the Rust server for the host.
 
 Package separately for each host OS and architecture. For example, an Apple silicon Mac can run `npx vsce package --no-dependencies --target darwin-arm64`. The target label must match the binary built on that machine.
 
+The `landmarkToolchain` versions in `package.json` identify the compiler frontend and server for the release. The workflow checks the stable frontend version before building and runs the server extracted from each VSIX to verify its version.
+
 The [release workflow](https://github.com/landmark-lang/vscode-extension/actions/workflows/publish.yml) builds x64 and ARM64 packages for Windows, macOS and Linux. Select **Run workflow** on `stable` and leave **Publish to both registries** unchecked to download and test the VSIX files.
 
-To release manually, start a new run on `stable` and select **Publish to both registries**. Pushing a tag matching the extension version, such as `v0.0.19`, also publishes automatically. Both routes require all six packages to pass verification before publishing to Visual Studio Marketplace and Eclipse Open VSX.
+To release manually, start a new run on `stable` and select **Publish to both registries**. Pushing a tag matching the extension version, such as `v0.0.21`, also publishes automatically. Both routes require all six packages to pass verification before publishing to Visual Studio Marketplace and Eclipse Open VSX.

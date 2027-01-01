@@ -87,6 +87,27 @@ exports.run = async () => {
     return !issues().length && (await channelMembers()).includes('receive') &&
       hovers.some(h => h.contents.some(v => v.value?.includes('Task[int]')));
   });
+  // The installed SDK defines the handles. Only the bundled frontend can
+  // enforce the payload rules and resolve the allocating read overload.
+  await replace([
+    'class State { public link: Ref[int]; }',
+    'fn main() {',
+    '    let bad = SharedRef[State]::new(__local, State { link: copy(__local, 1) });',
+    '    let text = SharedRef[string]::new(__local, "ok").deref();',
+    '}'
+  ].join('\n'));
+  await until('shared payload and lifetime diagnostics', () =>
+    issues().some(d => d.message.includes('pointer-free')) &&
+    issues().some(d => d.message.includes('deref(ctx)')));
+  await replace([
+    'fn read(slot: AtomicRef[int]): int { return slot.read(); }',
+    'fn main() {',
+    '    let slot = AtomicRef[int]::new(__local, SharedRef[int]::new(__local, 1));',
+    '    let work = parallel(__local, read, slot);',
+    '    let text = SharedRef[string]::new(__local, "ok").deref(__local);',
+    '}'
+  ].join('\n'));
+  await until('valid shared reads clear diagnostics', () => !issues().length);
   await replace('fn pick(x: int): int { return x; }\nfn pick(x: string): string { return x; }\n' +
     'fn main() { let s = pick("ok"); }');
   await until('selected overload', async () => {

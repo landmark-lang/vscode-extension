@@ -1,5 +1,16 @@
 # Change log
 
+## 0.0.21
+
+### Added
+
+- Highlight `AtomicBool`, `OnceCell`, `SharedRef`, `AtomicRef` and `OnceLock` as standard library types.
+- Report unsafe shared payloads, including nested loop-local references, and missing destination lifetimes when reading shared strings and arrays.
+
+### Changed
+
+- Bundle language server 0.1.2 with compiler frontend 0.1.3. Use an ABI 6 SDK for the new shared-reference APIs.
+
 ## 0.0.20
 
 - Highlight untyped callback parameters in arrow and block expressions.
