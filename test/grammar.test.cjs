@@ -328,3 +328,9 @@ test('atomic and shared types keep their SDK scopes in nested generics', () => {
     }
     expect(tokens, 'SharedRefWrapper', 'entity.name.type');
 });
+
+test('generic locks and their guard types use SDK scopes', () => {
+    for (const name of ['Mutex', 'MutexGuard', 'RwLock', 'RwLockReadGuard', 'RwLockWriteGuard']) {
+        expect(tokenize(`let value: Option[${name}[int]];`), name, 'support.class');
+    }
+});

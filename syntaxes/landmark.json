@@ -240,7 +240,7 @@
 				{ "include": "#type-arguments" },
 				{ "name": "support.type.primitive.lmk", "match": "\\b(?:any|boolean|byte|string|u?int(?:16|32|64|128)?|float(?:32|64))\\b" },
 				{ "name": "constant.language.variant.lmk", "match": "\\b(?:None|Some|Okay|Err|Completed|Failed|Cancelled)\\b" },
-				{ "name": "support.class.lmk", "match": "\\b(?:Array|List|Option|Result|Error|Never|Unit|Deflate|Zlib|Gzip|Zstd|Ref|ByteArray|Context|Lifetime|Task|TaskOutcome|Promise|TaskGroup|CancellationSource|CancellationToken|Mutex|AtomicInt|AtomicBool|OnceCell|SharedRef|AtomicRef|OnceLock|IntChannel|TypeInfo|Environment|Console)\\b" },
+				{ "name": "support.class.lmk", "match": "\\b(?:Array|List|Option|Result|Error|Never|Unit|Deflate|Zlib|Gzip|Zstd|Ref|ByteArray|Context|Lifetime|Task|TaskOutcome|Promise|TaskGroup|CancellationSource|CancellationToken|Mutex|MutexGuard|RwLock|RwLockReadGuard|RwLockWriteGuard|AtomicInt|AtomicBool|OnceCell|SharedRef|AtomicRef|OnceLock|IntChannel|TypeInfo|Environment|Console)\\b" },
 				{ "name": "entity.name.type.lmk", "match": "\\b_*[A-Z][A-Za-z_0-9]*\\b" },
 				{ "name": "entity.name.namespace.lmk", "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*::)" },
 				{ "name": "support.function.lmk", "match": "(?<![.:])\\b(?:try|catch|raise|panic|new|delete|copy|move|spawn|sleep|parallel|yieldNow|monotonicMilliseconds)\\b(?=\\s*[\\[(])" },

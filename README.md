@@ -117,7 +117,9 @@ The **Landmark: Restart Language Server** command restarts the process and resyn
 
 The server checks `Thread::start` against the installed SDK. Use a named entry function without captures. Inputs can include copied scalars and synchronized handles such as `IntChannel`, `AtomicInt` and `AtomicBool`. The checker follows fields and enum payloads to find loop-owned values such as references, arrays, strings, tasks and sockets. Results must contain only copied scalar values. A direct launch from a global initializer fails at runtime and appears in Problems.
 
-With SDK ABI 6, use `SharedRef[T]` for an immutable snapshot, `AtomicRef[T]` to publish replacements and `OnceLock[T]` to initialize a value across threads. Keep `OnceCell[T]` on one loop. The Problems panel flags nested loop-local references in shared payloads. Use `deref(ctx)` to copy a shared string or array into the current loop. Pool workers can read fixed-size scalar snapshots using `SharedRef.deref()` and `AtomicRef.read()`.
+SDK ABI 7 provides generic `Mutex[T]` and `RwLock[T]` for tasks on one loop. Their scoped callbacks receive guards. A read guard exposes `get()`, while exclusive guards also expose `set(value)`. The Problems panel reports writes through a read guard.
+
+Use `SharedRef[T]` for an immutable snapshot, `AtomicRef[T]` to publish replacements and `OnceLock[T]` to initialize a value across threads. Keep `OnceCell[T]` on one loop. The Problems panel flags nested loop-local references in shared payloads. Use `deref(ctx)` to copy a shared string or array into the current loop. Pool workers can read fixed-size scalar snapshots using `SharedRef.deref()` and `AtomicRef.read()`.
 
 A dedicated thread has its own event loop. Its joining task supports `cancel()`, `timeout(ctx, ms)` and `outcome(ctx)`. A pool job submitted through `parallel` cannot suspend. Inside such a job the server limits channel completions to `trySend`, `receiveOr`, `size`, `isClosed` and `close`. Use `send` and `receive` on an event loop when work needs to wait for a peer.
 
@@ -150,4 +152,4 @@ The `landmarkToolchain` versions in `package.json` identify the compiler fronten
 
 The [release workflow](https://github.com/landmark-lang/vscode-extension/actions/workflows/publish.yml) builds x64 and ARM64 packages for Windows, macOS and Linux. Select **Run workflow** on `stable` and leave **Publish to both registries** unchecked to download and test the VSIX files.
 
-To release manually, start a new run on `stable` and select **Publish to both registries**. Pushing a tag matching the extension version, such as `v0.0.21`, also publishes automatically. Both routes require all six packages to pass verification before publishing to Visual Studio Marketplace and Eclipse Open VSX.
+To release manually, start a new run on `stable` and select **Publish to both registries**. Pushing a tag matching the extension version, such as `v0.0.22`, also publishes automatically. Both routes require all six packages to pass verification before publishing to Visual Studio Marketplace and Eclipse Open VSX.

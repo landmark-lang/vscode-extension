@@ -1,5 +1,12 @@
 # Change log
 
+## 0.0.22
+
+### Changed
+
+- Highlight generic mutexes, read-write locks and their scoped guards.
+- Use language server 0.1.3 and compiler frontend 0.1.4 to infer guard types and flag writes through a read guard. Update the SDK to ABI 7.
+
 ## 0.0.21
 
 ### Added
